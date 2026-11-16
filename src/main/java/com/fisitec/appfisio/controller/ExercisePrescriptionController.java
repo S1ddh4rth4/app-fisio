@@ -30,14 +30,13 @@ public class ExercisePrescriptionController {
     public ResponseEntity<PrescriptionResponseDTO> createPrescription(
             @Valid @RequestBody PrescriptionRequestDTO request,
             Authentication authentication) {
-        PrescriptionResponseDTO response = prescriptionService.createPrescription(request, authentication.getName());
+        PrescriptionResponseDTO response = prescriptionService.createPrescription(request, authentication);
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 
     /**
-     * Obtener las rutinas prescritas a un paciente.
-     * Con candado: El paciente únicamente puede solicitar sus propias
-     * prescripciones.
+     * Obtener las rutinas prescritas a un paciente con aislamiento por cartera e
+     * identidad.
      */
     @GetMapping("/patient/{patientIdentifier}")
     @PreAuthorize("hasAnyRole('ADMIN', 'FISIOTERAPEUTA', 'PACIENTE')")
@@ -45,12 +44,7 @@ public class ExercisePrescriptionController {
     public ResponseEntity<List<PrescriptionResponseDTO>> getPatientPrescriptions(
             @PathVariable String patientIdentifier,
             Authentication authentication) {
-
-        boolean isStaff = authentication.getAuthorities().stream()
-                .anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN") || a.getAuthority().equals("ROLE_FISIOTERAPEUTA"));
-
-        return ResponseEntity
-                .ok(prescriptionService.getPatientPrescriptions(patientIdentifier, authentication.getName(), isStaff));
+        return ResponseEntity.ok(prescriptionService.getPatientPrescriptions(patientIdentifier, authentication));
     }
 
     // Listar las rutinas propias del usuario autenticado (o todas si es Admin)
@@ -67,11 +61,7 @@ public class ExercisePrescriptionController {
     public ResponseEntity<PrescriptionResponseDTO> getPrescriptionById(
             @PathVariable String id,
             Authentication authentication) {
-
-        boolean isStaff = authentication.getAuthorities().stream()
-                .anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN") || a.getAuthority().equals("ROLE_FISIOTERAPEUTA"));
-
-        return ResponseEntity.ok(prescriptionService.getPrescriptionById(id, authentication.getName(), isStaff));
+        return ResponseEntity.ok(prescriptionService.getPrescriptionById(id, authentication));
     }
 
     @PatchMapping("/{id}/status")

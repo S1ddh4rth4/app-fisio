@@ -5,6 +5,7 @@ import com.fisitec.appfisio.dto.PrescriptionRequestDTO;
 import com.fisitec.appfisio.dto.PrescriptionResponseDTO;
 import com.fisitec.appfisio.entity.ExercisePrescription;
 import com.fisitec.appfisio.entity.User;
+import com.fisitec.appfisio.repository.AppointmentRepository;
 import com.fisitec.appfisio.repository.ExercisePrescriptionRepository;
 import com.fisitec.appfisio.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
@@ -22,15 +23,23 @@ public class ExercisePrescriptionService {
 
         private final ExercisePrescriptionRepository prescriptionRepository;
         private final UserRepository userRepository;
+        private final AppointmentRepository appointmentRepository;
         private final AuditService auditService;
 
         @Transactional
         public PrescriptionResponseDTO createPrescription(PrescriptionRequestDTO request,
-                        String physiotherapistUsername) {
+                        Authentication authentication) {
+                String physiotherapistUsername = authentication.getName();
                 User patient = findUserByIdOrUsername(request.getPatientIdentifier());
                 User physiotherapist = userRepository.findByUsername(physiotherapistUsername)
                                 .orElseThrow(() -> new IllegalArgumentException(
                                                 "Fisioterapeuta no encontrado: " + physiotherapistUsername));
+
+                boolean isAdmin = authentication.getAuthorities().stream()
+                                .anyMatch(a -> "ROLE_ADMIN".equals(a.getAuthority()));
+                if (!isAdmin) {
+                        validatePhysioPatientPortfolio(patient, physiotherapist);
+                }
 
                 List<ExercisePrescription.PrescriptionItem> items = request.getItems().stream()
                                 .map(itemDto -> ExercisePrescription.PrescriptionItem.builder()
@@ -95,14 +104,34 @@ public class ExercisePrescriptionService {
         }
 
         @Transactional(readOnly = true)
-        public List<PrescriptionResponseDTO> getPatientPrescriptions(String patientIdentifier, String currentUsername,
-                        boolean isStaff) {
+        public List<PrescriptionResponseDTO> getPatientPrescriptions(String patientIdentifier,
+                        Authentication authentication) {
                 User patient = findUserByIdOrUsername(patientIdentifier);
+                boolean isAdmin = authentication.getAuthorities().stream()
+                                .anyMatch(a -> "ROLE_ADMIN".equals(a.getAuthority()));
+                boolean isFisio = authentication.getAuthorities().stream()
+                                .anyMatch(a -> "ROLE_FISIOTERAPEUTA".equals(a.getAuthority()));
 
-                // Candado BOLA / IDOR: Si es paciente, solo puede consultar sus propias rutinas
-                if (!isStaff && !patient.getUsername().equalsIgnoreCase(currentUsername)) {
-                        throw new AccessDeniedException(
-                                        "No tienes permisos para consultar las rutinas de otro paciente.");
+                if (!isAdmin && !isFisio) {
+                        if (!patient.getUsername().equalsIgnoreCase(authentication.getName())) {
+                                throw new AccessDeniedException(
+                                                "No tienes permisos para consultar las rutinas de otro paciente.");
+                        }
+                        return prescriptionRepository.findByPatientIdOrderByCreatedAtDesc(patient.getId())
+                                        .stream()
+                                        .map(this::mapToDTO)
+                                        .collect(Collectors.toList());
+                }
+
+                if (isFisio && !isAdmin) {
+                        User physio = findUserByIdOrUsername(authentication.getName());
+                        validatePhysioPatientPortfolio(patient, physio);
+                        return prescriptionRepository.findByPatientIdOrderByCreatedAtDesc(patient.getId())
+                                        .stream()
+                                        .filter(p -> p.getPhysiotherapist() != null
+                                                        && p.getPhysiotherapist().getId().equals(physio.getId()))
+                                        .map(this::mapToDTO)
+                                        .collect(Collectors.toList());
                 }
 
                 return prescriptionRepository.findByPatientIdOrderByCreatedAtDesc(patient.getId())
@@ -112,19 +141,42 @@ public class ExercisePrescriptionService {
         }
 
         @Transactional(readOnly = true)
-        public PrescriptionResponseDTO getPrescriptionById(String id, String currentUsername, boolean isStaff) {
+        public PrescriptionResponseDTO getPrescriptionById(String id, Authentication authentication) {
                 ExercisePrescription prescription = prescriptionRepository.findById(id)
                                 .orElseThrow(() -> new IllegalArgumentException(
                                                 "Prescripción no encontrada con ID: " + id));
 
-                // Candado BOLA / IDOR: Si es paciente, solo puede consultar su propia
-                // prescripción
-                if (!isStaff && !prescription.getPatient().getUsername().equalsIgnoreCase(currentUsername)) {
+                boolean isAdmin = authentication.getAuthorities().stream()
+                                .anyMatch(a -> "ROLE_ADMIN".equals(a.getAuthority()));
+                boolean isFisio = authentication.getAuthorities().stream()
+                                .anyMatch(a -> "ROLE_FISIOTERAPEUTA".equals(a.getAuthority()));
+
+                if (!isAdmin && !isFisio && !prescription.getPatient().getUsername()
+                                .equalsIgnoreCase(authentication.getName())) {
                         throw new AccessDeniedException(
                                         "No tienes permisos para consultar esta prescripción de ejercicios.");
                 }
 
+                if (isFisio && !isAdmin && (prescription.getPhysiotherapist() == null
+                                || !prescription.getPhysiotherapist().getUsername()
+                                                .equalsIgnoreCase(authentication.getName()))) {
+                        throw new AccessDeniedException(
+                                        "No tienes permisos para consultar una prescripción asignada por otro fisioterapeuta.");
+                }
+
                 return mapToDTO(prescription);
+        }
+
+        private void validatePhysioPatientPortfolio(User patient, User physio) {
+                boolean isPrimary = patient.getPrimaryPhysio() != null
+                                && patient.getPrimaryPhysio().getId().equals(physio.getId());
+                boolean hasAppointments = appointmentRepository
+                                .findDistinctProfessionalIdsByPatientId(patient.getId())
+                                .contains(physio.getId());
+                if (!isPrimary && !hasAppointments) {
+                        throw new AccessDeniedException(
+                                        "No tienes permisos para gestionar rutinas de un paciente asignado a otro fisioterapeuta.");
+                }
         }
 
         @Transactional

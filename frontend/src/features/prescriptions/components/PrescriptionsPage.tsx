@@ -298,7 +298,7 @@ export const PrescriptionsPage = () => {
                             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5">
                                 {pres.items.map((item, idx) => {
                                     const seriesBreakdown = item.repetitions
-                                        ? item.repetitions.split(' - ').map((s) => s.trim()).filter(Boolean)
+                                        ? item.repetitions.split(/\s*(?:•|-)\s*/).map((s) => s.trim()).filter(Boolean)
                                         : [];
 
                                     return (
@@ -382,7 +382,7 @@ export const PrescriptionsPage = () => {
                 if (!currentItem) return null;
 
                 const seriesList = currentItem.repetitions
-                    ? currentItem.repetitions.split(' - ').map((s) => s.trim()).filter(Boolean)
+                    ? currentItem.repetitions.split(/\s*(?:•|-)\s*/).map((s) => s.trim()).filter(Boolean)
                     : [`${currentItem.sets} x ${currentItem.repetitions}`];
 
                 return (

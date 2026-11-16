@@ -25,7 +25,7 @@ import {
 export const AppointmentsPage = () => {
   const { user, hasRole } = useAuth();
   const isPatient = hasRole('ROLE_PACIENTE');
-  const isStaffOrAdmin = hasRole('ROLE_ADMIN') || hasRole('ROLE_FISIOTERAPEUTA') || hasRole('ROLE_RECEPCIONISTA');
+  const isStaffOrAdmin = hasRole('ROLE_ADMIN') || hasRole('ROLE_FISIOTERAPEUTA') || hasRole('ROLE_RECEPCION');
 
   const [appointments, setAppointments] = useState<AppointmentResponseDTO[]>([]);
   const [patientPackages, setPatientPackages] = useState<PatientPackageResponseDTO[]>([]);
@@ -406,18 +406,49 @@ export const AppointmentsPage = () => {
           {appointments.map((app) => (
             <div
               key={app.id}
-              className="bg-white p-5 rounded-3xl border border-slate-200 hover:border-teal-300 shadow-xs transition-all space-y-3"
+              className="bg-white p-5 rounded-3xl border border-slate-200 hover:border-teal-300 shadow-xs transition-all flex flex-col justify-between space-y-3"
             >
-              <div className="flex items-center justify-between pb-2 border-b border-slate-100">
-                <span className="text-xs font-mono font-bold text-slate-800">
-                  {app.appointmentDate.replace('T', ' ')} (60 min)
-                </span>
-                <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
-                  {app.status}
-                </span>
+              <div className="space-y-2">
+                <div className="flex items-center justify-between pb-2 border-b border-slate-100">
+                  <span className="text-xs font-mono font-bold text-slate-800">
+                    {app.appointmentDate.replace('T', ' ')} (60 min)
+                  </span>
+                  <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
+                    {app.paymentStatus || app.status}
+                  </span>
+                </div>
+                <div className="text-sm font-bold text-slate-900">{app.patientName}</div>
+                <div className="text-xs text-slate-500">Terapeuta: {app.professionalName || app.professionalId}</div>
+                <p className="text-xs text-slate-600 line-clamp-2">{app.reason}</p>
               </div>
-              <div className="text-sm font-bold text-slate-900">{app.patientName}</div>
-              <p className="text-xs text-slate-600">{app.reason}</p>
+
+              {isStaffOrAdmin ? (
+                <div className="pt-2 border-t border-slate-100 flex justify-end">
+                  <button
+                    onClick={() => setSelectedAppointment(app)}
+                    className="text-xs font-bold text-teal-700 hover:text-teal-900 cursor-pointer"
+                  >
+                    Abrir Expediente →
+                  </button>
+                </div>
+              ) : (
+                app.paymentStatus !== 'PAGADO' && (
+                  <div className="pt-2 border-t border-slate-100 flex justify-end">
+                    {(new Date(app.appointmentDate).getTime() - Date.now()) >= 24 * 60 * 60 * 1000 ? (
+                      <button
+                        onClick={() => handlePatientCancel(app.id)}
+                        className="text-xs font-bold text-rose-600 hover:text-rose-800 cursor-pointer"
+                      >
+                        Cancelar cita (más de 24h)
+                      </button>
+                    ) : (
+                      <span className="text-[11px] font-semibold text-slate-500 italic">
+                        Confirmada (menos de 24h — cambios directo con tu fisio)
+                      </span>
+                    )}
+                  </div>
+                )
+              )}
             </div>
           ))}
         </div>

@@ -33,23 +33,33 @@ public class SecurityConfig {
     @Value("${app.cors.allowed-origins:http://localhost:5173}")
     private String allowedOrigins;
 
+    @Value("${spring.h2.console.enabled:false}")
+    private boolean h2ConsoleEnabled;
+
+    @Value("${springdoc.swagger-ui.enabled:false}")
+    private boolean swaggerEnabled;
+
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         http
                 .cors(cors -> cors.configurationSource(corsConfigurationSource())) // <-- Habilitar CORS
                 .csrf(csrf -> csrf.disable())
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-                .authorizeHttpRequests(authz -> authz
-                        .requestMatchers("/api/auth/**", "/swagger-ui/**", "/v3/api-docs/**", "/h2-console/**",
-                                "/actuator/health")
-                        .permitAll()
-                        .anyRequest().authenticated())
+                .authorizeHttpRequests(authz -> {
+                    authz.requestMatchers("/api/auth/login", "/api/auth/forgot-password", "/actuator/health")
+                            .permitAll();
+                    if (swaggerEnabled) {
+                        authz.requestMatchers("/swagger-ui/**", "/v3/api-docs/**").permitAll();
+                    }
+                    if (h2ConsoleEnabled) {
+                        authz.requestMatchers("/h2-console/**").permitAll();
+                    }
+                    authz.anyRequest().authenticated();
+                })
                 .exceptionHandling(ex -> ex.authenticationEntryPoint(jwtAuthenticationEntryPoint));
 
         http.addFilterBefore(loginRateLimitFilter, UsernamePasswordAuthenticationFilter.class);
         http.addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);
-        // SAMEORIGIN previene ataques de Clickjacking permitiendo iframes solo desde el
-        // mismo dominio (ej. H2 en dev)
         http.headers(headers -> headers.frameOptions(frame -> frame.sameOrigin()));
         return http.build();
     }

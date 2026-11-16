@@ -5,10 +5,13 @@ import com.fisitec.appfisio.repository.RoleRepository;
 import com.fisitec.appfisio.service.UserService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.boot.CommandLineRunner;
+import org.springframework.core.env.Environment;
 import org.springframework.stereotype.Component;
 
+import java.util.Arrays;
+
 /**
- * Data initializer to seed default roles and users on application startup.
+ * Data initializer to seed default roles (always) and demo users (dev only).
  */
 @Component
 @RequiredArgsConstructor
@@ -16,25 +19,30 @@ public class DataInitializer implements CommandLineRunner {
 
     private final RoleRepository roleRepository;
     private final UserService userService;
+    private final Environment environment;
 
     @Override
     public void run(String... args) {
-        // 1. Roles del sistema
+        // 1. Roles del sistema (siempre requeridos)
         createRoleIfNotExists("ROLE_ADMIN");
         createRoleIfNotExists("ROLE_FISIOTERAPEUTA");
+        createRoleIfNotExists("ROLE_RECEPCION");
         createRoleIfNotExists("ROLE_PACIENTE");
 
-        // 2. Administrador
+        boolean isDev = Arrays.asList(environment.getActiveProfiles()).contains("dev");
+        if (!isDev) {
+            return;
+        }
+
+        // 2. Usuarios demo únicamente en desarrollo local (dev)
         if (!userService.existsByUsername("admin")) {
             userService.createUser("admin", "admin@appfisio.com", "admin123", "ROLE_ADMIN");
         }
 
-        // 3. Fisioterapeuta
         if (!userService.existsByUsername("fisio1")) {
             userService.createUser("fisio1", "fisio1@appfisio.com", "fisio123", "ROLE_FISIOTERAPEUTA");
         }
 
-        // 4. Paciente
         if (!userService.existsByUsername("paciente1")) {
             var patient = userService.createUser("paciente1", "paciente1@appfisio.com", "paciente123", "ROLE_PACIENTE");
             userService.findByUsername("fisio1").ifPresent(fisio -> {

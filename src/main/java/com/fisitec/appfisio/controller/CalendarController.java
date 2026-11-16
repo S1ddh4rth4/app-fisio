@@ -33,15 +33,13 @@ public class CalendarController {
         return ResponseEntity.ok(slots);
     }
 
-    // 🎓 ENDPOINT 2: Agendar la cita real en Google Calendar
+    // ENDPOINT 2: Agendar cita manual en Google Calendar (Uso exclusivo de Admin)
     @PostMapping("/book")
-    @PreAuthorize("hasAnyRole('ADMIN', 'PACIENTE')")
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<Map<String, String>> bookSlot(@Valid @RequestBody CalendarBookRequestDTO request) {
         try {
-            // Mandamos llamar a nuestro servicio mágico
             String eventLink = googleCalendarService.bookSlot(request);
 
-            // Si todo sale bien, devolvemos un 200 OK con el link del evento
             Map<String, String> response = new HashMap<>();
             response.put("message", "Cita agendada exitosamente en Google Calendar");
             response.put("googleCalendarLink", eventLink);
@@ -49,9 +47,8 @@ public class CalendarController {
             return ResponseEntity.ok(response);
 
         } catch (Exception e) {
-            // Si Google rechaza la petición o el JSON no se lee, atrapamos el error
             Map<String, String> error = new HashMap<>();
-            error.put("error", "No se pudo agendar en Google Calendar: " + e.getMessage());
+            error.put("error", "No se pudo agendar la cita en Google Calendar en este momento.");
             return ResponseEntity.internalServerError().body(error);
         }
     }

@@ -307,7 +307,7 @@ export const PatientsPage = () => {
                                         leftIcon={<AlertCircle className="w-4 h-4" />}
                                         onClick={async (e) => {
                                             e.stopPropagation();
-                                            if (window.confirm("⚠️ ¿Deseas eliminar a este paciente?\n\n• Si fue creado por error (sin citas ni historial), se borrará por completo y su correo quedará libre.\n• Si ya tiene citas o historial clínico, se anonimizará por Derecho al Olvido.")) {
+                                            if (window.confirm("¿Deseas eliminar a este paciente?\n\n• Si fue creado por error (sin citas ni historial), se borrará por completo y su correo quedará libre.\n• Si ya tiene citas o historial clínico, se anonimizará por Derecho al Olvido.")) {
                                                 try {
                                                     const res = await patientService.delete(patient.id);
                                                     fetchPatients();

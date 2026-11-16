@@ -46,12 +46,13 @@ public class AppointmentService {
         @Transactional(readOnly = true)
         public List<AppointmentResponseDTO> getAppointmentsForCurrentUser(Authentication authentication) {
                 String username = authentication.getName();
-                boolean isAdmin = authentication.getAuthorities().stream()
-                                .anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN"));
+                boolean isAdminOrReception = authentication.getAuthorities().stream()
+                                .anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN")
+                                                || a.getAuthority().equals("ROLE_RECEPCION"));
                 boolean isFisio = authentication.getAuthorities().stream()
                                 .anyMatch(a -> a.getAuthority().equals("ROLE_FISIOTERAPEUTA"));
 
-                if (isAdmin) {
+                if (isAdminOrReception) {
                         return getAllAppointments();
                 }
 
@@ -75,12 +76,13 @@ public class AppointmentService {
         public Page<AppointmentResponseDTO> getAppointmentsForCurrentUserPaged(Authentication authentication,
                         Pageable pageable) {
                 String username = authentication.getName();
-                boolean isAdmin = authentication.getAuthorities().stream()
-                                .anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN"));
+                boolean isAdminOrReception = authentication.getAuthorities().stream()
+                                .anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN")
+                                                || a.getAuthority().equals("ROLE_RECEPCION"));
                 boolean isFisio = authentication.getAuthorities().stream()
                                 .anyMatch(a -> a.getAuthority().equals("ROLE_FISIOTERAPEUTA"));
 
-                if (isAdmin) {
+                if (isAdminOrReception) {
                         return appointmentRepository.findAll(pageable).map(this::mapToDTO);
                 }
 
@@ -98,19 +100,68 @@ public class AppointmentService {
                                 .map(this::mapToDTO);
         }
 
-        // Obtener citas por paciente
         @Transactional(readOnly = true)
         public List<AppointmentResponseDTO> getAppointmentsByPatient(String patientIdentifier) {
+                return getAppointmentsByPatient(patientIdentifier, null);
+        }
+
+        // Obtener citas por paciente con aislamiento por rol
+        @Transactional(readOnly = true)
+        public List<AppointmentResponseDTO> getAppointmentsByPatient(String patientIdentifier,
+                        Authentication authentication) {
                 User patient = findUserByIdOrUsername(patientIdentifier);
-                return appointmentRepository.findByPatientId(patient.getId()).stream()
+                List<Appointment> list = appointmentRepository.findByPatientId(patient.getId());
+
+                if (authentication != null) {
+                        boolean isAdminOrReception = authentication.getAuthorities().stream()
+                                        .anyMatch(a -> "ROLE_ADMIN".equals(a.getAuthority())
+                                                        || "ROLE_RECEPCION".equals(a.getAuthority()));
+                        boolean isFisio = authentication.getAuthorities().stream()
+                                        .anyMatch(a -> "ROLE_FISIOTERAPEUTA".equals(a.getAuthority()));
+
+                        if (!isAdminOrReception && !isFisio) {
+                                if (!patient.getUsername().equalsIgnoreCase(authentication.getName())) {
+                                        throw new org.springframework.security.access.AccessDeniedException(
+                                                        "No tienes permisos para consultar las citas de otro paciente.");
+                                }
+                        } else if (isFisio && !isAdminOrReception) {
+                                return list.stream()
+                                                .filter(a -> a.getProfessional() != null
+                                                                && a.getProfessional().getUsername()
+                                                                                .equalsIgnoreCase(authentication
+                                                                                                .getName()))
+                                                .map(this::mapToDTO)
+                                                .toList();
+                        }
+                }
+
+                return list.stream()
                                 .map(this::mapToDTO)
                                 .toList();
         }
 
-        // Obtener citas de hoy para un profesional
         @Transactional(readOnly = true)
         public List<AppointmentResponseDTO> getTodayAppointmentsByProfessional(String professionalIdentifier) {
+                return getTodayAppointmentsByProfessional(professionalIdentifier, null);
+        }
+
+        // Obtener citas de hoy para un profesional validando identidad
+        @Transactional(readOnly = true)
+        public List<AppointmentResponseDTO> getTodayAppointmentsByProfessional(String professionalIdentifier,
+                        Authentication authentication) {
                 User professional = findUserByIdOrUsername(professionalIdentifier);
+
+                if (authentication != null) {
+                        boolean isAdminOrReception = authentication.getAuthorities().stream()
+                                        .anyMatch(a -> "ROLE_ADMIN".equals(a.getAuthority())
+                                                        || "ROLE_RECEPCION".equals(a.getAuthority()));
+                        if (!isAdminOrReception && !professional.getUsername()
+                                        .equalsIgnoreCase(authentication.getName())) {
+                                throw new org.springframework.security.access.AccessDeniedException(
+                                                "No tienes permisos para consultar la agenda de otro fisioterapeuta.");
+                        }
+                }
+
                 LocalDateTime startOfDay = LocalDate.now().atStartOfDay();
                 LocalDateTime endOfDay = LocalDate.now().atTime(LocalTime.MAX);
 
@@ -180,6 +231,16 @@ public class AppointmentService {
                                 patient.setPrimaryPhysio(professional);
                                 userRepository.save(patient);
                         }
+                }
+
+                if (!Boolean.TRUE.equals(patient.getEnabled())
+                                || (patient.getUsername() != null && patient.getUsername().startsWith("borrado_"))) {
+                        throw new IllegalArgumentException(
+                                        "No se pueden agendar citas para un paciente suspendido o anonimizado.");
+                }
+                if (!Boolean.TRUE.equals(professional.getEnabled())) {
+                        throw new IllegalArgumentException(
+                                        "El fisioterapeuta seleccionado se encuentra suspendido temporalmente.");
                 }
 
                 LocalDateTime slotStart = requestedDate.minusMinutes(59);

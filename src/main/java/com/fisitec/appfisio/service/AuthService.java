@@ -41,10 +41,10 @@ public class AuthService {
     public User register(String username, String email, String password, String role, String fullName) {
         // Validación de unicidad de usuario y correo
         if (userService.existsByUsername(username)) {
-            throw new RuntimeException("El nombre de usuario ya está en uso: " + username);
+            throw new IllegalArgumentException("El nombre de usuario ya está en uso: " + username);
         }
         if (userService.existsByEmail(email)) {
-            throw new RuntimeException("El correo electrónico ya está registrado: " + email);
+            throw new IllegalArgumentException("El correo electrónico ya está registrado: " + email);
         }
 
         // Creación y persistencia segura del usuario

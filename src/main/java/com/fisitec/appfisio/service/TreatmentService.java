@@ -89,6 +89,33 @@ public class TreatmentService {
     public TreatmentResponseDTO getTreatmentById(String id) {
         Treatment treatment = treatmentRepository.findById(id)
                 .orElseThrow(() -> new IllegalArgumentException("Tratamiento no encontrado con ID: " + id));
+
+        String currentUsername = org.springframework.security.core.context.SecurityContextHolder
+                .getContext().getAuthentication().getName();
+        com.fisitec.appfisio.entity.User currentUser = userRepository.findByUsername(currentUsername).orElse(null);
+
+        if (currentUser != null) {
+            boolean isAdminOrReception = currentUser.getRoles().stream()
+                    .anyMatch(r -> "ROLE_ADMIN".equals(r.getName()) || "ROLE_RECEPCION".equals(r.getName()));
+            if (!isAdminOrReception) {
+                boolean isFisio = currentUser.getRoles().stream()
+                        .anyMatch(r -> "ROLE_FISIOTERAPEUTA".equals(r.getName()));
+                if (isFisio && (treatment.getPhysiotherapist() == null
+                        || !treatment.getPhysiotherapist().getId().equals(currentUser.getId()))) {
+                    throw new org.springframework.security.access.AccessDeniedException(
+                            "No tienes permisos para consultar este tratamiento.");
+                }
+                boolean isPatient = currentUser.getRoles().stream()
+                        .anyMatch(r -> "ROLE_PACIENTE".equals(r.getName()));
+                if (isPatient && (currentUser.getPrimaryPhysio() == null
+                        || treatment.getPhysiotherapist() == null
+                        || !treatment.getPhysiotherapist().getId().equals(currentUser.getPrimaryPhysio().getId()))) {
+                    throw new org.springframework.security.access.AccessDeniedException(
+                            "No tienes permisos para consultar este tratamiento.");
+                }
+            }
+        }
+
         return mapToDTO(treatment);
     }
 

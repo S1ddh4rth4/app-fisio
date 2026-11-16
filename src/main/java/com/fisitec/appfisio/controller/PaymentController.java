@@ -23,32 +23,28 @@ public class PaymentController {
     private final PaymentService paymentService;
 
     /**
-     * Vender / Registrar compra de un paquete de sesiones (Admin / Fisio).
+     * Vender / Registrar compra de un paquete de sesiones (Admin, Recepción o Fisio
+     * asignado).
      */
     @PostMapping("/packages")
-    @PreAuthorize("hasAnyRole('ADMIN', 'FISIOTERAPEUTA')")
-    public ResponseEntity<PatientPackageResponseDTO> buyPackage(@Valid @RequestBody PatientPackageRequestDTO request) {
-        PatientPackageResponseDTO response = paymentService.buyPackage(request);
+    @PreAuthorize("hasAnyRole('ADMIN', 'RECEPCION', 'FISIOTERAPEUTA')")
+    public ResponseEntity<PatientPackageResponseDTO> buyPackage(
+            @Valid @RequestBody PatientPackageRequestDTO request,
+            Authentication authentication) {
+        PatientPackageResponseDTO response = paymentService.buyPackage(request, authentication);
         return new ResponseEntity<>(response, HttpStatus.CREATED);
     }
 
     /**
-     * Obtener paquetes de un paciente (Admin, Fisio o el Paciente propio).
+     * Obtener paquetes de un paciente (Admin, Recepción, Fisio asignado o el
+     * Paciente propio).
      */
     @GetMapping("/packages/patient/{patientId}")
-    @PreAuthorize("hasAnyRole('ADMIN', 'FISIOTERAPEUTA', 'PACIENTE')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'RECEPCION', 'FISIOTERAPEUTA', 'PACIENTE')")
     public ResponseEntity<List<PatientPackageResponseDTO>> getPatientPackages(
             @PathVariable String patientId,
             Authentication authentication) {
-
-        boolean isPatient = authentication.getAuthorities().stream()
-                .anyMatch(a -> a.getAuthority().equals("ROLE_PACIENTE"));
-
-        if (isPatient && !authentication.getName().equalsIgnoreCase(patientId)) {
-            return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
-        }
-
-        return ResponseEntity.ok(paymentService.getPackagesByPatient(patientId));
+        return ResponseEntity.ok(paymentService.getPackagesByPatient(patientId, authentication));
     }
 
     /**
@@ -56,10 +52,11 @@ public class PaymentController {
      * paquete).
      */
     @PutMapping("/appointments/{appointmentId}")
-    @PreAuthorize("hasAnyRole('ADMIN', 'FISIOTERAPEUTA')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'RECEPCION', 'FISIOTERAPEUTA')")
     public ResponseEntity<AppointmentResponseDTO> updateAppointmentPayment(
             @PathVariable Long appointmentId,
-            @Valid @RequestBody AppointmentPaymentUpdateDTO updateDTO) {
-        return ResponseEntity.ok(paymentService.updateAppointmentPayment(appointmentId, updateDTO));
+            @Valid @RequestBody AppointmentPaymentUpdateDTO updateDTO,
+            Authentication authentication) {
+        return ResponseEntity.ok(paymentService.updateAppointmentPayment(appointmentId, updateDTO, authentication));
     }
 }

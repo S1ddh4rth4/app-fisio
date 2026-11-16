@@ -3,7 +3,6 @@ package com.fisitec.appfisio.controller;
 import com.fisitec.appfisio.dto.AuthResponse;
 import com.fisitec.appfisio.dto.LoginRequest;
 import com.fisitec.appfisio.dto.RegisterRequest;
-import com.fisitec.appfisio.dto.UserDTO;
 import com.fisitec.appfisio.entity.User;
 import com.fisitec.appfisio.service.AuthService;
 import com.fisitec.appfisio.service.JwtService;
@@ -37,15 +36,12 @@ public class AuthController {
      * @return DTO con la información pública del usuario creado.
      */
     @PostMapping("/register")
-    @Operation(summary = "Register a new user", description = "Creates a new user account with default role")
-    public ResponseEntity<UserDTO> register(@Valid @RequestBody RegisterRequest request) {
-
-        User user = authService.register(request.getUsername(), request.getEmail(), request.getPassword(),
-                "ROLE_PACIENTE");
-
-        UserDTO response = userService.convertToDTO(user);
-
-        return ResponseEntity.status(HttpStatus.CREATED).body(response);
+    @Operation(summary = "Public registration disabled", description = "Accounts are provisioned exclusively by clinic staff")
+    public ResponseEntity<java.util.Map<String, String>> register(@Valid @RequestBody RegisterRequest request) {
+        return ResponseEntity.status(HttpStatus.FORBIDDEN).body(java.util.Map.of(
+                "error", "Registro público deshabilitado",
+                "message",
+                "El registro público no está habilitado. Solicita tu cuenta directamente con tu fisioterapeuta o recepción."));
     }
 
     /**

@@ -9,6 +9,8 @@ import com.fisitec.appfisio.repository.AppointmentRepository;
 import com.fisitec.appfisio.repository.MedicalRecordRepository;
 import com.fisitec.appfisio.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -26,12 +28,21 @@ public class MedicalRecordService {
         @Transactional
         public MedicalRecordResponseDTO createMedicalRecord(MedicalRecordRequestDTO request,
                         String physiotherapistUsername) {
+                return createMedicalRecord(request, physiotherapistUsername, null);
+        }
+
+        @Transactional
+        public MedicalRecordResponseDTO createMedicalRecord(MedicalRecordRequestDTO request,
+                        String physiotherapistUsername,
+                        Authentication authentication) {
                 // 1. Buscar al Paciente por UUID o por username
                 User patient = findUserByIdOrUsername(request.getPatientId());
 
                 // 2. Buscar al Fisioterapeuta (quien está ejecutando la acción) por su username
                 User physiotherapist = userRepository.findByUsername(physiotherapistUsername)
                                 .orElseThrow(() -> new IllegalArgumentException("Fisioterapeuta no encontrado"));
+
+                validateRecordAccess(patient, authentication, false);
 
                 // 3. Buscar la Cita si se proporcionó un ID
                 Appointment appointment = null;
@@ -60,8 +71,16 @@ public class MedicalRecordService {
 
         @Transactional(readOnly = true)
         public List<MedicalRecordResponseDTO> getPatientMedicalRecords(String patientIdentifier) {
+                return getPatientMedicalRecords(patientIdentifier, null);
+        }
+
+        @Transactional(readOnly = true)
+        public List<MedicalRecordResponseDTO> getPatientMedicalRecords(String patientIdentifier,
+                        Authentication authentication) {
                 // Buscar paciente por UUID o por Username
                 User patient = findUserByIdOrUsername(patientIdentifier);
+
+                validateRecordAccess(patient, authentication, true);
 
                 return medicalRecordRepository.findByPatientIdOrderByCreatedAtDesc(patient.getId())
                                 .stream()
@@ -69,7 +88,38 @@ public class MedicalRecordService {
                                 .collect(Collectors.toList());
         }
 
-        // Método auxiliar para buscar usuario por su UUID o por su username
+        private void validateRecordAccess(User patient, Authentication authentication, boolean allowSelfPatient) {
+                if (authentication == null) {
+                        return;
+                }
+                boolean isAdmin = authentication.getAuthorities().stream()
+                                .anyMatch(a -> "ROLE_ADMIN".equals(a.getAuthority()));
+                if (isAdmin) {
+                        return;
+                }
+                boolean isPatientRole = authentication.getAuthorities().stream()
+                                .anyMatch(a -> "ROLE_PACIENTE".equals(a.getAuthority()));
+                if (isPatientRole) {
+                        if (!allowSelfPatient || !patient.getUsername().equalsIgnoreCase(authentication.getName())) {
+                                throw new AccessDeniedException(
+                                                "No tienes permisos para consultar notas clínicas de otro paciente.");
+                        }
+                        return;
+                }
+
+                User physio = userRepository.findByUsername(authentication.getName()).orElse(null);
+                boolean isPrimaryPhysio = patient.getPrimaryPhysio() != null
+                                && patient.getPrimaryPhysio().getUsername().equalsIgnoreCase(authentication.getName());
+                boolean hasAppointments = physio != null
+                                && appointmentRepository.findDistinctProfessionalIdsByPatientId(patient.getId())
+                                                .contains(physio.getId());
+
+                if (!isPrimaryPhysio && !hasAppointments) {
+                        throw new AccessDeniedException(
+                                        "No tienes permisos para consultar o redactar notas de un paciente asignado a otro fisioterapeuta.");
+                }
+        }
+
         private User findUserByIdOrUsername(String identifier) {
                 return userRepository.findById(identifier)
                                 .or(() -> userRepository.findByUsername(identifier))

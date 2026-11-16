@@ -11,9 +11,12 @@ import com.fisitec.appfisio.repository.AppointmentRepository;
 import com.fisitec.appfisio.repository.PatientPackageRepository;
 import com.fisitec.appfisio.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.math.BigDecimal;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -26,15 +29,22 @@ public class PaymentService {
     private final UserRepository userRepository;
     private final EmailService emailService;
 
-    /**
-     * Vender / Registrar compra de un paquete para un paciente.
-     */
     @Transactional
     public PatientPackageResponseDTO buyPackage(PatientPackageRequestDTO request) {
+        return buyPackage(request, null);
+    }
+
+    /**
+     * Vender / Registrar compra de un paquete para un paciente validando cartera.
+     */
+    @Transactional
+    public PatientPackageResponseDTO buyPackage(PatientPackageRequestDTO request, Authentication authentication) {
         User patient = userRepository.findById(request.getPatientIdentifier())
                 .or(() -> userRepository.findByUsername(request.getPatientIdentifier()))
                 .orElseThrow(() -> new IllegalArgumentException(
                         "Paciente no encontrado: " + request.getPatientIdentifier()));
+
+        validatePatientAccess(patient, authentication, false);
 
         PatientPackage patientPackage = PatientPackage.builder()
                 .patient(patient)
@@ -50,39 +60,62 @@ public class PaymentService {
         return mapToPackageDTO(saved);
     }
 
-    /**
-     * Obtener todos los paquetes de un paciente.
-     */
     @Transactional(readOnly = true)
     public List<PatientPackageResponseDTO> getPackagesByPatient(String patientIdentifier) {
-        // Permitimos buscar tanto por UUID como por nombre de usuario (username)
+        return getPackagesByPatient(patientIdentifier, null);
+    }
+
+    /**
+     * Obtener todos los paquetes de un paciente validando privacidad e identidad.
+     */
+    @Transactional(readOnly = true)
+    public List<PatientPackageResponseDTO> getPackagesByPatient(String patientIdentifier,
+            Authentication authentication) {
         User patient = userRepository.findById(patientIdentifier)
                 .or(() -> userRepository.findByUsername(patientIdentifier))
                 .orElseThrow(() -> new IllegalArgumentException("Paciente no encontrado"));
+
+        validatePatientAccess(patient, authentication, true);
 
         return packageRepository.findByPatientIdOrderByCreatedAtDesc(patient.getId()).stream()
                 .map(this::mapToPackageDTO)
                 .collect(Collectors.toList());
     }
 
-    /**
-     * Actualizar estado de pago de una cita (Individual o Descuento de Paquete).
-     */
     @Transactional
     public AppointmentResponseDTO updateAppointmentPayment(Long appointmentId, AppointmentPaymentUpdateDTO updateDTO) {
+        return updateAppointmentPayment(appointmentId, updateDTO, null);
+    }
+
+    /**
+     * Actualizar estado de pago de una cita (Individual, Cortesía o Descuento de
+     * Paquete).
+     */
+    @Transactional
+    public AppointmentResponseDTO updateAppointmentPayment(Long appointmentId, AppointmentPaymentUpdateDTO updateDTO,
+            Authentication authentication) {
         Appointment appointment = appointmentRepository.findById(appointmentId)
                 .orElseThrow(() -> new IllegalArgumentException("Cita no encontrada con ID: " + appointmentId));
+
+        validateAppointmentOwnership(appointment, authentication);
 
         if ("PAGADO".equalsIgnoreCase(appointment.getPaymentStatus())) {
             throw new IllegalStateException("Esta cita ya se encuentra registrada como pagada.");
         }
 
-        appointment.setPaymentStatus(updateDTO.getPaymentStatus());
-        appointment.setPaymentMethod(updateDTO.getPaymentMethod());
-        appointment.setPaymentAmount(updateDTO.getAmount());
+        String requestedStatus = updateDTO.getPaymentStatus() != null
+                ? updateDTO.getPaymentStatus().trim().toUpperCase()
+                : "";
 
-        // Si se paga con PAQUETE, validar propiedad y descontar sesión
-        if ("PAQUETE".equalsIgnoreCase(updateDTO.getPaymentStatus())) {
+        if (!"PAQUETE".equals(requestedStatus)
+                && !"PAGADO".equals(requestedStatus)
+                && !"CORTESIA".equals(requestedStatus)) {
+            throw new IllegalArgumentException("Estado de pago no permitido: " + updateDTO.getPaymentStatus());
+        }
+
+        appointment.setPaymentMethod(updateDTO.getPaymentMethod());
+
+        if ("PAQUETE".equals(requestedStatus)) {
             if (updateDTO.getPatientPackageId() == null || updateDTO.getPatientPackageId().isBlank()) {
                 throw new IllegalArgumentException(
                         "Debe seleccionar un paquete válido para aplicar el descuento de sesión.");
@@ -103,7 +136,18 @@ public class PaymentService {
             pkg.consumeSession();
             packageRepository.save(pkg);
             appointment.setPatientPackage(pkg);
-            // La consulta queda pagada y completada sin costo adicional hoy
+            appointment.setPaymentAmount(BigDecimal.ZERO);
+            appointment.setPaymentStatus("PAGADO");
+            appointment.setStatus("COMPLETED");
+        } else if ("CORTESIA".equals(requestedStatus)) {
+            appointment.setPaymentAmount(BigDecimal.ZERO);
+            appointment.setPaymentStatus("PAGADO");
+            appointment.setStatus("COMPLETED");
+        } else {
+            if (updateDTO.getAmount() == null || updateDTO.getAmount().compareTo(BigDecimal.ZERO) < 0) {
+                throw new IllegalArgumentException("El monto cobrado debe ser un número mayor o igual a cero.");
+            }
+            appointment.setPaymentAmount(updateDTO.getAmount());
             appointment.setPaymentStatus("PAGADO");
             appointment.setStatus("COMPLETED");
         }
@@ -111,16 +155,62 @@ public class PaymentService {
         Appointment saved = appointmentRepository.save(appointment);
         AppointmentResponseDTO responseDTO = mapToAppointmentDTO(saved);
 
-        // Disparo no bloqueante del resumen clínico de la sesión liquidada con paquete
         try {
             if (emailService != null) {
                 emailService.sendSessionSummary(saved);
             }
         } catch (Exception ex) {
-            System.err.println("Error no bloqueante enviando resumen de sesión por paquete: " + ex.getMessage());
+            System.err.println("Error no bloqueante enviando resumen de sesión: " + ex.getMessage());
         }
 
         return responseDTO;
+    }
+
+    private void validateAppointmentOwnership(Appointment appt, Authentication authentication) {
+        if (authentication == null) {
+            return;
+        }
+        boolean isAdminOrReception = authentication.getAuthorities().stream()
+                .anyMatch(a -> "ROLE_ADMIN".equals(a.getAuthority()) || "ROLE_RECEPCION".equals(a.getAuthority()));
+        boolean isAssignedPhysio = appt.getProfessional() != null
+                && appt.getProfessional().getUsername().equalsIgnoreCase(authentication.getName());
+
+        if (!isAdminOrReception && !isAssignedPhysio) {
+            throw new AccessDeniedException(
+                    "No tienes permisos para cobrar una cita asignada a otro fisioterapeuta.");
+        }
+    }
+
+    private void validatePatientAccess(User patient, Authentication authentication, boolean allowSelfPatient) {
+        if (authentication == null) {
+            return;
+        }
+        boolean isAdminOrReception = authentication.getAuthorities().stream()
+                .anyMatch(a -> "ROLE_ADMIN".equals(a.getAuthority()) || "ROLE_RECEPCION".equals(a.getAuthority()));
+        if (isAdminOrReception) {
+            return;
+        }
+
+        boolean isPatientRole = authentication.getAuthorities().stream()
+                .anyMatch(a -> "ROLE_PACIENTE".equals(a.getAuthority()));
+        if (isPatientRole) {
+            if (!allowSelfPatient || !patient.getUsername().equalsIgnoreCase(authentication.getName())) {
+                throw new AccessDeniedException("No tienes permisos para consultar paquetes de otro paciente.");
+            }
+            return;
+        }
+
+        User physio = userRepository.findByUsername(authentication.getName()).orElse(null);
+        boolean isPrimaryPhysio = patient.getPrimaryPhysio() != null
+                && patient.getPrimaryPhysio().getUsername().equalsIgnoreCase(authentication.getName());
+        boolean hasAppointments = physio != null
+                && appointmentRepository.findDistinctProfessionalIdsByPatientId(patient.getId())
+                        .contains(physio.getId());
+
+        if (!isPrimaryPhysio && !hasAppointments) {
+            throw new AccessDeniedException(
+                    "No tienes permisos para gestionar paquetes de un paciente asignado a otro fisioterapeuta.");
+        }
     }
 
     private PatientPackageResponseDTO mapToPackageDTO(PatientPackage p) {

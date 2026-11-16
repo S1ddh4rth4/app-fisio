@@ -39,31 +39,23 @@ public class AppointmentController {
     }
 
     /**
-     * Obtener citas de un paciente con candado de identidad.
+     * Obtener citas de un paciente con aislamiento estricto por identidad y
+     * profesional.
      */
     @GetMapping("/patient/{id}")
-    @PreAuthorize("hasAnyRole('ADMIN', 'PACIENTE', 'FISIOTERAPEUTA')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'RECEPCION', 'PACIENTE', 'FISIOTERAPEUTA')")
     public ResponseEntity<List<AppointmentResponseDTO>> getAppointmentsByPatientId(
             @PathVariable String id,
             Authentication authentication) {
-
-        boolean isPatient = authentication.getAuthorities().stream()
-                .anyMatch(a -> a.getAuthority().equals("ROLE_PACIENTE"));
-
-        // Seguridad: El paciente solo puede consultar su propio historial de citas
-        if (isPatient && !authentication.getName().equalsIgnoreCase(id)) {
-            return ResponseEntity.status(org.springframework.http.HttpStatus.FORBIDDEN).build();
-        }
-
-        List<AppointmentResponseDTO> appointments = appointmentService.getAppointmentsByPatient(id);
-        return ResponseEntity.ok(appointments);
+        return ResponseEntity.ok(appointmentService.getAppointmentsByPatient(id, authentication));
     }
 
     @GetMapping("/professional/{id}/today")
-    @PreAuthorize("hasAnyRole('ADMIN', 'FISIOTERAPEUTA')")
-    public ResponseEntity<List<AppointmentResponseDTO>> getTodayAppointmentsByProfessional(@PathVariable String id) {
-        List<AppointmentResponseDTO> appointments = appointmentService.getTodayAppointmentsByProfessional(id);
-        return ResponseEntity.ok(appointments);
+    @PreAuthorize("hasAnyRole('ADMIN', 'RECEPCION', 'FISIOTERAPEUTA')")
+    public ResponseEntity<List<AppointmentResponseDTO>> getTodayAppointmentsByProfessional(
+            @PathVariable String id,
+            Authentication authentication) {
+        return ResponseEntity.ok(appointmentService.getTodayAppointmentsByProfessional(id, authentication));
     }
 
     @GetMapping("/professional/{id}/occupied-hours")
