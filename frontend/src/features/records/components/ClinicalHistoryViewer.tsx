@@ -1,8 +1,10 @@
 import { useState, useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import { useAuth } from '../../../context/AuthContext';
 import { Button } from '../../../components/ui/Button';
 import { Input } from '../../../components/ui/Input';
 import { clinicalHistoryService } from '../services/clinicalHistoryService';
+import { patientService } from '../../patients/services/patientService';
 import type { ClinicalHistoryData, ClinicalHistoryResponseDTO } from '../../../types/clinicalHistory';
 import {
     Save,
@@ -54,6 +56,8 @@ const defaultFormData: ClinicalHistoryData = {
     consultationReason: '',
     previousTreatments: '',
     currentMedication: '',
+    allergiesText: '',
+    pathologicalHistoryText: '',
     pathologicalHistory: {
         diabetes: { yes: false, no: true, details: '' },
         alergias: { yes: false, no: true, details: '' },
@@ -193,52 +197,91 @@ export const ClinicalHistoryViewer = ({
         if (initialHistory) {
             try {
                 const parsed = JSON.parse(initialHistory.formDataJson);
-                setFormData({ ...defaultFormData, ...parsed });
+                const baseHistorical: ClinicalHistoryData = { ...defaultFormData, ...parsed };
+                setFormData(baseHistorical);
                 setEvaluationType(initialHistory.evaluationType || 'VALORACION_INICIAL');
                 setHistoryId(initialHistory.id);
                 setSealedSignatures({
                     patient: parsed.comprehensivePlan?.patientSignature || '',
                     physio: parsed.comprehensivePlan?.physioSignature || '',
                 });
+
+                // Si una evaluación antigua aún no tenía estos campos en su JSON, rellenarlos desde Alertas Médicas
+                if (patientId && (!baseHistorical.allergiesText || !baseHistorical.pathologicalHistoryText || !baseHistorical.currentMedication)) {
+                    patientService.getSummary(patientId)
+                        .then((summary) => {
+                            const alerts = summary?.medicalAlerts;
+                            if (!alerts) return;
+                            setFormData((prev) => ({
+                                ...prev,
+                                allergiesText: prev.allergiesText || alerts.allergies || '',
+                                pathologicalHistoryText: prev.pathologicalHistoryText || alerts.pathologicalHistory || '',
+                                currentMedication: prev.currentMedication || alerts.currentMedications || '',
+                            }));
+                        })
+                        .catch(() => { });
+                }
             } catch (err) {
                 console.error('Error parseando historia clínica', err);
             }
         } else {
-            setFormData((prev) => ({
-                ...prev,
+            const initialBase: ClinicalHistoryData = {
+                ...defaultFormData,
                 patientName: patientUsername,
                 therapistName: user?.username || 'Fisioterapeuta',
-            }));
+            };
+            setFormData(initialBase);
 
-            // Prevención de Duplicados (Punto 8): Si se abrió desde la cita sin ID,
-            // verificar si el paciente ya tiene una historia abierta hoy para continuar editándola
             if (patientId) {
-                clinicalHistoryService.getByPatient(patientId)
-                    .then((histories) => {
-                        if (histories && histories.length > 0) {
-                            const latest = histories[0];
-                            const createdDate = latest.createdAt ? new Date(latest.createdAt) : null;
-                            const isTodayOrRecent = createdDate && (Date.now() - createdDate.getTime()) < 24 * 60 * 60 * 1000;
-                            const isAdmin = user?.roles?.includes('ROLE_ADMIN');
-                            const isSameAuthor = Boolean(
-                                user?.username &&
-                                latest.physiotherapistName?.toLowerCase().includes(user.username.toLowerCase())
-                            );
-                            if (isTodayOrRecent && (isAdmin || isSameAuthor)) {
-                                try {
-                                    const parsed = JSON.parse(latest.formDataJson);
-                                    setFormData({ ...defaultFormData, ...parsed });
-                                    setEvaluationType(latest.evaluationType || 'VALORACION_INICIAL');
-                                    setHistoryId(latest.id);
-                                    setSealedSignatures({
-                                        patient: parsed.comprehensivePlan?.patientSignature || '',
-                                        physio: parsed.comprehensivePlan?.physioSignature || '',
-                                    });
-                                } catch { }
-                            }
+                Promise.all([
+                    clinicalHistoryService.getByPatient(patientId).catch(() => []),
+                    patientService.getSummary(patientId).catch(() => null),
+                ]).then(([histories, summary]) => {
+                    let nextForm: ClinicalHistoryData = { ...initialBase };
+                    let loadedFromRecent = false;
+
+                    if (histories && histories.length > 0) {
+                        const latest = histories[0];
+                        const createdDate = latest.createdAt ? new Date(latest.createdAt) : null;
+                        const isTodayOrRecent = createdDate && (Date.now() - createdDate.getTime()) < 24 * 60 * 60 * 1000;
+                        const isAdmin = user?.roles?.includes('ROLE_ADMIN');
+                        const isSameAuthor = Boolean(
+                            user?.username &&
+                            latest.physiotherapistName?.toLowerCase().includes(user.username.toLowerCase())
+                        );
+                        if (isTodayOrRecent && (isAdmin || isSameAuthor)) {
+                            try {
+                                const parsed = JSON.parse(latest.formDataJson);
+                                nextForm = { ...defaultFormData, ...parsed };
+                                setEvaluationType(latest.evaluationType || 'VALORACION_INICIAL');
+                                setHistoryId(latest.id);
+                                setSealedSignatures({
+                                    patient: parsed.comprehensivePlan?.patientSignature || '',
+                                    physio: parsed.comprehensivePlan?.physioSignature || '',
+                                });
+                                loadedFromRecent = true;
+                            } catch { }
                         }
-                    })
-                    .catch(() => { });
+                    }
+
+                    // Sincronizar las alertas médicas rápidas del panel lateral hacia la Página 1
+                    const alerts = summary?.medicalAlerts;
+                    if (alerts) {
+                        nextForm = {
+                            ...nextForm,
+                            allergiesText: alerts.allergies || nextForm.allergiesText || '',
+                            pathologicalHistoryText: alerts.pathologicalHistory || nextForm.pathologicalHistoryText || '',
+                            currentMedication: alerts.currentMedications || nextForm.currentMedication || '',
+                            phone: nextForm.phone || summary?.patient?.phone || '',
+                            patientName:
+                                loadedFromRecent && nextForm.patientName
+                                    ? nextForm.patientName
+                                    : summary?.patient?.fullName || nextForm.patientName,
+                        };
+                    }
+
+                    setFormData(nextForm);
+                });
             }
         }
     }, [initialHistory, patientId, patientUsername, user?.username]);
@@ -389,6 +432,15 @@ export const ClinicalHistoryViewer = ({
                 painLevel: formData.painScale,
                 formDataJson: JSON.stringify(formData),
             });
+
+            // Sincronizar también la tabla cifrada de Alertas Médicas para el panel lateral 360°
+            if (!isPatient && patientId) {
+                await patientService.upsertMedicalAlerts(patientId, {
+                    allergies: formData.allergiesText || null,
+                    pathologicalHistory: formData.pathologicalHistoryText || null,
+                    currentMedications: formData.currentMedication || null,
+                }).catch(() => { });
+            }
 
             setSuccessMsg(asNewEvaluation ? 'Nueva Reevaluación guardada en el expediente.' : 'Historia Clínica guardada exitosamente.');
             onSaved?.(); // Ejecutar el callback de guardado para la vista padre
@@ -593,8 +645,20 @@ export const ClinicalHistoryViewer = ({
                                     </div>
                                 </div>
 
-                                {/* Medicación & Motivo */}
+                                {/* Antecedentes, Alergias, Medicación & Motivo (Sincronizados con Resumen 360°) */}
                                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                    <div>
+                                        <label className="block text-xs font-bold text-slate-700 uppercase mb-1 flex items-center gap-1.5">
+                                            <Activity className="w-4 h-4 text-amber-600" /> Antecedentes Patológicos / Quirúrgicos
+                                        </label>
+                                        <textarea rows={2} disabled={isPatient} value={formData.pathologicalHistoryText || ''} onChange={(e) => setFormData({ ...formData, pathologicalHistoryText: e.target.value })} className="w-full p-3 bg-white border border-slate-300 rounded-xl text-sm" placeholder="Diabetes, HTA, cirugías previas o N/A..." />
+                                    </div>
+                                    <div>
+                                        <label className="block text-xs font-bold text-slate-700 uppercase mb-1 flex items-center gap-1.5">
+                                            <AlertCircle className="w-4 h-4 text-rose-500" /> Alergias Conocidas (o N/A)
+                                        </label>
+                                        <textarea rows={2} disabled={isPatient} value={formData.allergiesText || ''} onChange={(e) => setFormData({ ...formData, allergiesText: e.target.value })} className="w-full p-3 bg-white border border-slate-300 rounded-xl text-sm" placeholder="Penicilina, AINEs, látex o N/A..." />
+                                    </div>
                                     <div>
                                         <label className="block text-xs font-bold text-slate-700 uppercase mb-1 flex items-center gap-1.5">
                                             <Pill className="w-4 h-4 text-teal-600" /> Medicación Actual / Fármacos (o N/A)
@@ -1157,226 +1221,231 @@ export const ClinicalHistoryViewer = ({
                 </div>
             </div>
 
-            {/* 2. VISTA DE IMPRESIÓN OFICIAL DE LAS 7 PÁGINAS (EXCLUSIVA PARA PDF / IMPRESIÓN) */}
-            <div id="clinical-history-print" className="hidden print:block print-document font-sans text-slate-900">
+            {/* 2. VISTA DE IMPRESIÓN OFICIAL DE LAS 7 PÁGINAS (PORTAL DIRECTO AL BODY PARA PAGINACIÓN PERFECTA) */}
+            {createPortal(
+                <div id="clinical-history-print" className="hidden print:block print-document font-sans text-slate-900">
 
-                {/* ENCABEZADO MÉDICO GENERAL EN CADA HOJA (NEUTRO CLÍNICO) */}
-                <div className="border-b-2 border-slate-900 pb-3 mb-4 flex justify-between items-start">
-                    <div>
-                        <h1 className="text-xl font-black text-slate-900 uppercase tracking-wide">AppFisio - Expediente Clínico</h1>
-                        <p className="text-[11px] font-semibold text-slate-600">Historia Clínica Fisioterapéutica & Valoración Biomecánica</p>
-                    </div>
-                    <div className="text-right text-[11px]">
-                        <p className="font-bold text-slate-900">Fecha: {formData.evaluationDate}</p>
-                        <p className="text-slate-600">Expediente #: {formData.recordNumber || 'EXP-001'}</p>
-                        <p className="font-mono text-slate-900 font-bold">{evaluationType}</p>
-                    </div>
-                </div>
-
-                {/* HOJA 1 IMPRESA */}
-                <div className="print-break space-y-4 mb-6">
-                    <h2 className="text-xs font-black bg-slate-100 text-slate-900 border border-slate-300 px-3 py-1.5 rounded uppercase tracking-wider">HOJA 1: ANAMNESIS & DATOS GENERALES</h2>
-                    <div className="grid grid-cols-2 gap-3 text-xs">
-                        <div><strong>Paciente:</strong> {formData.patientName}</div>
-                        <div><strong>Fecha Nacimiento:</strong> {formData.birthDate || 'N/A'} ({formData.age} años)</div>
-                        <div><strong>CURP / ID:</strong> {formData.curp || 'N/A'}</div>
-                        <div><strong>Teléfono:</strong> {formData.phone || 'N/A'}</div>
-                        <div><strong>Contacto Emergencia:</strong> {formData.emergencyContactName || 'N/A'} ({formData.emergencyContactPhone || 'N/A'})</div>
-                        <div><strong>Ocupación:</strong> {formData.occupation || 'N/A'}</div>
+                    {/* ENCABEZADO MÉDICO GENERAL EN CADA HOJA (NEUTRO CLÍNICO) */}
+                    <div className="border-b-2 border-slate-900 pb-3 mb-4 flex justify-between items-start">
+                        <div>
+                            <h1 className="text-xl font-black text-slate-900 uppercase tracking-wide">AppFisio - Expediente Clínico</h1>
+                            <p className="text-[11px] font-semibold text-slate-600">Historia Clínica Fisioterapéutica & Valoración Biomecánica</p>
+                        </div>
+                        <div className="text-right text-[11px]">
+                            <p className="font-bold text-slate-900">Fecha: {formData.evaluationDate}</p>
+                            <p className="text-slate-600">Expediente #: {formData.recordNumber || 'EXP-001'}</p>
+                            <p className="font-mono text-slate-900 font-bold">{evaluationType}</p>
+                        </div>
                     </div>
 
-                    <h3 className="text-xs font-bold text-slate-800 border-b border-slate-200 pt-2">Somatometría & Signos Vitales</h3>
-                    <div className="grid grid-cols-4 gap-2 text-xs">
-                        <div><strong>Peso:</strong> {formData.weight || 'N/A'} kg</div>
-                        <div><strong>Talla:</strong> {formData.height || 'N/A'}</div>
-                        <div><strong>IMC:</strong> {formData.bmi || 'N/A'}</div>
-                        <div><strong>Presión T/A:</strong> {formData.vitals.bp || 'N/A'}</div>
-                        <div><strong>Temp:</strong> {formData.vitals.temp || 'N/A'} °C</div>
-                        <div><strong>FC:</strong> {formData.vitals.hr || 'N/A'} lpm</div>
-                        <div><strong>FR:</strong> {formData.vitals.rr || 'N/A'} rpm</div>
-                        <div><strong>SpO2:</strong> {formData.vitals.spo2 || 'N/A'}</div>
-                    </div>
+                    {/* HOJA 1 IMPRESA */}
+                    <div className="print-break space-y-4 mb-6">
+                        <h2 className="text-xs font-black bg-slate-100 text-slate-900 border border-slate-300 px-3 py-1.5 rounded uppercase tracking-wider">HOJA 1: ANAMNESIS & DATOS GENERALES</h2>
+                        <div className="grid grid-cols-2 gap-3 text-xs">
+                            <div><strong>Paciente:</strong> {formData.patientName}</div>
+                            <div><strong>Fecha Nacimiento:</strong> {formData.birthDate || 'N/A'} ({formData.age} años)</div>
+                            <div><strong>CURP / ID:</strong> {formData.curp || 'N/A'}</div>
+                            <div><strong>Teléfono:</strong> {formData.phone || 'N/A'}</div>
+                            <div><strong>Contacto Emergencia:</strong> {formData.emergencyContactName || 'N/A'} ({formData.emergencyContactPhone || 'N/A'})</div>
+                            <div><strong>Ocupación:</strong> {formData.occupation || 'N/A'}</div>
+                        </div>
 
-                    <div className="text-xs space-y-2 pt-2">
-                        <div><strong>Medicación Actual:</strong> {formData.currentMedication || 'Ninguna / N/A'}</div>
-                        <div><strong>Motivo de Consulta:</strong> {formData.consultationReason || 'N/A'}</div>
-                        <div className="pt-2 border-t border-slate-200">
-                            <strong>Escala Visual Análoga del Dolor (EVA): {formData.painScale} / 10</strong>
-                            <div className="mt-1 border border-slate-300 p-2 rounded bg-white flex flex-col items-center">
-                                <img src="/eva-faces.jpg" alt="Escala de dolor" className="max-h-24 object-contain" />
-                                <div className="text-[10px] font-bold text-slate-700 mt-1">
-                                    Nivel manifestado por el paciente al momento de la valoración: <span className="underline font-black text-black">{formData.painScale} de 10</span>
+                        <h3 className="text-xs font-bold text-slate-800 border-b border-slate-200 pt-2">Somatometría & Signos Vitales</h3>
+                        <div className="grid grid-cols-4 gap-2 text-xs">
+                            <div><strong>Peso:</strong> {formData.weight || 'N/A'} kg</div>
+                            <div><strong>Talla:</strong> {formData.height || 'N/A'}</div>
+                            <div><strong>IMC:</strong> {formData.bmi || 'N/A'}</div>
+                            <div><strong>Presión T/A:</strong> {formData.vitals.bp || 'N/A'}</div>
+                            <div><strong>Temp:</strong> {formData.vitals.temp || 'N/A'} °C</div>
+                            <div><strong>FC:</strong> {formData.vitals.hr || 'N/A'} lpm</div>
+                            <div><strong>FR:</strong> {formData.vitals.rr || 'N/A'} rpm</div>
+                            <div><strong>SpO2:</strong> {formData.vitals.spo2 || 'N/A'}</div>
+                        </div>
+
+                        <div className="text-xs space-y-2 pt-2">
+                            <div><strong>Antecedentes Patológicos:</strong> {formData.pathologicalHistoryText || 'Ninguno registrado / N/A'}</div>
+                            <div><strong>Alergias Conocidas:</strong> {formData.allergiesText || 'Ninguna referida / N/A'}</div>
+                            <div><strong>Medicación Actual:</strong> {formData.currentMedication || 'Ninguna / N/A'}</div>
+                            <div><strong>Motivo de Consulta:</strong> {formData.consultationReason || 'N/A'}</div>
+                            <div className="pt-2 border-t border-slate-200">
+                                <strong>Escala Visual Análoga del Dolor (EVA): {formData.painScale} / 10</strong>
+                                <div className="mt-1 border border-slate-300 p-2 rounded bg-white flex flex-col items-center">
+                                    <img src="/eva-faces.jpg" alt="Escala de dolor" className="max-h-24 object-contain" />
+                                    <div className="text-[10px] font-bold text-slate-700 mt-1">
+                                        Nivel manifestado por el paciente al momento de la valoración: <span className="underline font-black text-black">{formData.painScale} de 10</span>
+                                    </div>
                                 </div>
                             </div>
                         </div>
                     </div>
-                </div>
 
-                {/* HOJA 2 IMPRESA */}
-                <div className="print-break space-y-4 mb-6 pt-4">
-                    <h2 className="text-xs font-black bg-slate-100 text-slate-900 border border-slate-300 px-3 py-1.5 rounded uppercase tracking-wider">HOJA 2: EVALUACIÓN MUSCULAR (DANIELS 0-5) & SOAP</h2>
-                    <table className="w-full text-xs border border-slate-300 border-collapse">
-                        <thead>
-                            <tr className="bg-slate-100 border-b border-slate-300">
-                                <th className="p-2 border">Segmento</th>
-                                <th className="p-2 border">Eval 1 (Izq / Der)</th>
-                                <th className="p-2 border">Eval 2 (Izq / Der)</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <tr><td className="p-2 border font-bold">Miembros Superiores</td><td className="p-2 border text-center">{formData.muscleEvaluation.ms.eval1L} / {formData.muscleEvaluation.ms.eval1R}</td><td className="p-2 border text-center">{formData.muscleEvaluation.ms.eval2L} / {formData.muscleEvaluation.ms.eval2R}</td></tr>
-                            <tr><td className="p-2 border font-bold">Miembros Inferiores</td><td className="p-2 border text-center">{formData.muscleEvaluation.mi.eval1L} / {formData.muscleEvaluation.mi.eval1R}</td><td className="p-2 border text-center">{formData.muscleEvaluation.mi.eval2L} / {formData.muscleEvaluation.mi.eval2R}</td></tr>
-                            <tr><td className="p-2 border font-bold">Tronco</td><td className="p-2 border text-center">{formData.muscleEvaluation.trunk.eval1L} / {formData.muscleEvaluation.trunk.eval1R}</td><td className="p-2 border text-center">{formData.muscleEvaluation.trunk.eval2L} / {formData.muscleEvaluation.trunk.eval2R}</td></tr>
-                            <tr><td className="p-2 border font-bold">Cuello</td><td className="p-2 border text-center">{formData.muscleEvaluation.neck.eval1L} / {formData.muscleEvaluation.neck.eval1R}</td><td className="p-2 border text-center">{formData.muscleEvaluation.neck.eval2L} / {formData.muscleEvaluation.neck.eval2R}</td></tr>
-                        </tbody>
-                    </table>
+                    {/* HOJA 2 IMPRESA */}
+                    <div className="print-break space-y-4 mb-6 pt-4">
+                        <h2 className="text-xs font-black bg-slate-100 text-slate-900 border border-slate-300 px-3 py-1.5 rounded uppercase tracking-wider">HOJA 2: EVALUACIÓN MUSCULAR (DANIELS 0-5) & SOAP</h2>
+                        <table className="w-full text-xs border border-slate-300 border-collapse">
+                            <thead>
+                                <tr className="bg-slate-100 border-b border-slate-300">
+                                    <th className="p-2 border">Segmento</th>
+                                    <th className="p-2 border">Eval 1 (Izq / Der)</th>
+                                    <th className="p-2 border">Eval 2 (Izq / Der)</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr><td className="p-2 border font-bold">Miembros Superiores</td><td className="p-2 border text-center">{formData.muscleEvaluation.ms.eval1L} / {formData.muscleEvaluation.ms.eval1R}</td><td className="p-2 border text-center">{formData.muscleEvaluation.ms.eval2L} / {formData.muscleEvaluation.ms.eval2R}</td></tr>
+                                <tr><td className="p-2 border font-bold">Miembros Inferiores</td><td className="p-2 border text-center">{formData.muscleEvaluation.mi.eval1L} / {formData.muscleEvaluation.mi.eval1R}</td><td className="p-2 border text-center">{formData.muscleEvaluation.mi.eval2L} / {formData.muscleEvaluation.mi.eval2R}</td></tr>
+                                <tr><td className="p-2 border font-bold">Tronco</td><td className="p-2 border text-center">{formData.muscleEvaluation.trunk.eval1L} / {formData.muscleEvaluation.trunk.eval1R}</td><td className="p-2 border text-center">{formData.muscleEvaluation.trunk.eval2L} / {formData.muscleEvaluation.trunk.eval2R}</td></tr>
+                                <tr><td className="p-2 border font-bold">Cuello</td><td className="p-2 border text-center">{formData.muscleEvaluation.neck.eval1L} / {formData.muscleEvaluation.neck.eval1R}</td><td className="p-2 border text-center">{formData.muscleEvaluation.neck.eval2L} / {formData.muscleEvaluation.neck.eval2R}</td></tr>
+                            </tbody>
+                        </table>
 
-                    <div className="text-xs space-y-2 pt-2">
-                        <p><strong>S (Subjetivo):</strong> {formData.initialSoap.subjective || 'N/A'}</p>
-                        <p><strong>O (Objetivo):</strong> {formData.initialSoap.objective || 'N/A'}</p>
-                        <p><strong>A (Análisis):</strong> {formData.initialSoap.analysis || 'N/A'}</p>
-                        <p><strong>P (Plan):</strong> {formData.initialSoap.plan || 'N/A'}</p>
-                    </div>
-                </div>
-
-                {/* HOJA 3 IMPRESA */}
-                <div className="print-break space-y-4 mb-6 pt-4">
-                    <h2 className="text-xs font-black bg-slate-100 text-slate-900 border border-slate-300 px-3 py-1.5 rounded uppercase tracking-wider">HOJA 3: ARCOS DE MOVILIDAD - MIEMBROS SUPERIORES</h2>
-                    <div className="p-3 border rounded text-xs space-y-2">
-                        <h3 className="font-bold border-b pb-1">Hombro, Codo y Muñeca</h3>
-                        <p>Flexión Hombro: {formData.upperLimbs.shoulder.flexion}° | Extensión: {formData.upperLimbs.shoulder.extension}°</p>
-                        <p>ABD Hombro: {formData.upperLimbs.shoulder.abd}° | ADD: {formData.upperLimbs.shoulder.add}°</p>
-                        <p>Flexión Codo: {formData.upperLimbs.elbow.flexion}° | Supinación: {formData.upperLimbs.forearm.supination}°</p>
-                    </div>
-                </div>
-
-                {/* HOJA 4 IMPRESA */}
-                <div className="print-break space-y-4 mb-6 pt-4">
-                    <h2 className="text-xs font-black bg-slate-100 text-slate-900 border border-slate-300 px-3 py-1.5 rounded uppercase tracking-wider">HOJA 4: ARCOS DE MOVILIDAD - MIEMBROS INFERIORES</h2>
-                    <div className="p-3 border rounded text-xs space-y-2">
-                        <h3 className="font-bold border-b pb-1">Cadera, Rodilla y Tobillo</h3>
-                        <p>Flexión Cadera: {formData.lowerLimbs.hip.flexExtKnee}° | Extensión: {formData.lowerLimbs.hip.hipExt}°</p>
-                        <p>Flexión Rodilla: {formData.lowerLimbs.knee.kneeFlex}° | Extensión: {formData.lowerLimbs.knee.kneeExt}°</p>
-                        <p>Plantiflexión Tobillo: {formData.lowerLimbs.ankle.plantFlex}° | Dorsiflexión: {formData.lowerLimbs.ankle.dorsiFlex}°</p>
-                    </div>
-                </div>
-
-                {/* HOJA 5 IMPRESA: MAPA CORPORAL DE DOLOR */}
-                <div className="print-break space-y-3 mb-6 pt-4">
-                    <h2 className="text-xs font-black bg-slate-100 text-slate-900 border border-slate-300 px-3 py-1.5 rounded uppercase tracking-wider">
-                        HOJA 5: MAPA CORPORAL Y TOPOGRAFÍA DEL DOLOR
-                    </h2>
-                    <div className="border border-slate-300 p-3 rounded flex flex-col items-center bg-white">
-                        <div className="relative inline-block border border-slate-200 p-2 rounded">
-                            <img src="/body-map.png" alt="Mapa Corporal" className="h-[380px] object-contain" />
-                            {((formData as any).painPoints || []).map((pt: any, idx: number) => (
-                                <div
-                                    key={idx}
-                                    style={{ left: `${pt.x}%`, top: `${pt.y}%` }}
-                                    className="absolute w-4 h-4 -ml-2 -mt-2 bg-red-600 text-white rounded-full flex items-center justify-center text-[9px] font-black border border-white"
-                                >
-                                    {idx + 1}
-                                </div>
-                            ))}
+                        <div className="text-xs space-y-2 pt-2">
+                            <p><strong>S (Subjetivo):</strong> {formData.initialSoap.subjective || 'N/A'}</p>
+                            <p><strong>O (Objetivo):</strong> {formData.initialSoap.objective || 'N/A'}</p>
+                            <p><strong>A (Análisis):</strong> {formData.initialSoap.analysis || 'N/A'}</p>
+                            <p><strong>P (Plan):</strong> {formData.initialSoap.plan || 'N/A'}</p>
                         </div>
-                        <p className="text-[10px] text-slate-600 mt-2 italic">
-                            Puntos dolorosos registrados: {((formData as any).painPoints || []).length > 0 ? `${((formData as any).painPoints || []).length} zona(s) señalada(s)` : 'Sin puntos específicos marcados'}
-                        </p>
                     </div>
-                </div>
 
-                {/* HOJA 6 IMPRESA: EVALUACIÓN POSTURAL & MARCHA */}
-                <div className="print-break space-y-4 mb-6 pt-4">
-                    <h2 className="text-xs font-black bg-slate-100 text-black border border-slate-400 px-3 py-1.5 rounded uppercase tracking-wider">
-                        HOJA 6: EVALUACIÓN POSTURAL & ANÁLISIS DE MARCHA
-                    </h2>
-                    <div className="grid grid-cols-1 gap-3 text-xs">
-                        <div className="p-3 border border-slate-400 rounded-lg space-y-1 bg-white">
-                            <strong className="block border-b border-slate-300 pb-1">Vista Anterior (Frontal):</strong>
-                            <p className="whitespace-pre-line text-black">
-                                {typeof (formData.posturalEvaluation as any)?.frontal === 'string' && (formData.posturalEvaluation as any).frontal.trim()
-                                    ? (formData.posturalEvaluation as any).frontal
-                                    : 'No evaluada / Sin alteraciones observadas.'}
-                            </p>
+                    {/* HOJA 3 IMPRESA */}
+                    <div className="print-break space-y-4 mb-6 pt-4">
+                        <h2 className="text-xs font-black bg-slate-100 text-slate-900 border border-slate-300 px-3 py-1.5 rounded uppercase tracking-wider">HOJA 3: ARCOS DE MOVILIDAD - MIEMBROS SUPERIORES</h2>
+                        <div className="p-3 border rounded text-xs space-y-2">
+                            <h3 className="font-bold border-b pb-1">Hombro, Codo y Muñeca</h3>
+                            <p>Flexión Hombro: {formData.upperLimbs.shoulder.flexion}° | Extensión: {formData.upperLimbs.shoulder.extension}°</p>
+                            <p>ABD Hombro: {formData.upperLimbs.shoulder.abd}° | ADD: {formData.upperLimbs.shoulder.add}°</p>
+                            <p>Flexión Codo: {formData.upperLimbs.elbow.flexion}° | Supinación: {formData.upperLimbs.forearm.supination}°</p>
                         </div>
-                        <div className="p-3 border border-slate-400 rounded-lg space-y-1 bg-white">
-                            <strong className="block border-b border-slate-300 pb-1">Vista Lateral (Sagital):</strong>
-                            <p className="whitespace-pre-line text-black">
-                                {typeof (formData.posturalEvaluation as any)?.lateral === 'string' && (formData.posturalEvaluation as any).lateral.trim()
-                                    ? (formData.posturalEvaluation as any).lateral
-                                    : 'No evaluada / Sin alteraciones observadas.'}
-                            </p>
-                        </div>
-                        <div className="p-3 border border-slate-400 rounded-lg space-y-1 bg-white">
-                            <strong className="block border-b border-slate-300 pb-1">Vista Posterior:</strong>
-                            <p className="whitespace-pre-line text-black">
-                                {typeof (formData.posturalEvaluation as any)?.posterior === 'string' && (formData.posturalEvaluation as any).posterior.trim()
-                                    ? (formData.posturalEvaluation as any).posterior
-                                    : 'No evaluada / Sin alteraciones observadas.'}
-                            </p>
-                        </div>
+                    </div>
 
-                        {/* Sección de Marcha en la misma Hoja 6 impresa */}
-                        <div className="p-3 border border-slate-400 rounded-lg space-y-1 bg-slate-50">
-                            <strong className="block border-b border-slate-300 pb-1">Análisis Observacional de la Marcha:</strong>
-                            <p className="text-black">
-                                <strong>Inicio y Patrón:</strong> {formData.gaitAnalysis.initialStep || 'No evaluado'}
+                    {/* HOJA 4 IMPRESA */}
+                    <div className="print-break space-y-4 mb-6 pt-4">
+                        <h2 className="text-xs font-black bg-slate-100 text-slate-900 border border-slate-300 px-3 py-1.5 rounded uppercase tracking-wider">HOJA 4: ARCOS DE MOVILIDAD - MIEMBROS INFERIORES</h2>
+                        <div className="p-3 border rounded text-xs space-y-2">
+                            <h3 className="font-bold border-b pb-1">Cadera, Rodilla y Tobillo</h3>
+                            <p>Flexión Cadera: {formData.lowerLimbs.hip.flexExtKnee}° | Extensión: {formData.lowerLimbs.hip.hipExt}°</p>
+                            <p>Flexión Rodilla: {formData.lowerLimbs.knee.kneeFlex}° | Extensión: {formData.lowerLimbs.knee.kneeExt}°</p>
+                            <p>Plantiflexión Tobillo: {formData.lowerLimbs.ankle.plantFlex}° | Dorsiflexión: {formData.lowerLimbs.ankle.dorsiFlex}°</p>
+                        </div>
+                    </div>
+
+                    {/* HOJA 5 IMPRESA: MAPA CORPORAL DE DOLOR */}
+                    <div className="print-break space-y-3 mb-6 pt-4">
+                        <h2 className="text-xs font-black bg-slate-100 text-slate-900 border border-slate-300 px-3 py-1.5 rounded uppercase tracking-wider">
+                            HOJA 5: MAPA CORPORAL Y TOPOGRAFÍA DEL DOLOR
+                        </h2>
+                        <div className="border border-slate-300 p-3 rounded flex flex-col items-center bg-white">
+                            <div className="relative inline-block border border-slate-200 p-2 rounded">
+                                <img src="/body-map.png" alt="Mapa Corporal" className="h-[380px] object-contain" />
+                                {((formData as any).painPoints || []).map((pt: any, idx: number) => (
+                                    <div
+                                        key={idx}
+                                        style={{ left: `${pt.x}%`, top: `${pt.y}%` }}
+                                        className="absolute w-4 h-4 -ml-2 -mt-2 bg-red-600 text-white rounded-full flex items-center justify-center text-[9px] font-black border border-white"
+                                    >
+                                        {idx + 1}
+                                    </div>
+                                ))}
+                            </div>
+                            <p className="text-[10px] text-slate-600 mt-2 italic">
+                                Puntos dolorosos registrados: {((formData as any).painPoints || []).length > 0 ? `${((formData as any).painPoints || []).length} zona(s) señalada(s)` : 'Sin puntos específicos marcados'}
                             </p>
                         </div>
                     </div>
-                </div>
 
-                {/* HOJA 7 IMPRESA */}
-                <div className="pt-4 space-y-4">
-                    <h2 className="text-xs font-black bg-slate-100 text-slate-900 border border-slate-300 px-3 py-1.5 rounded uppercase tracking-wider">HOJA 7: DIAGNÓSTICO CIF / CIE-10 & FIRMAS LEGALES</h2>
-                    <div className="text-xs space-y-2 border p-3 rounded">
-                        <p><strong>Diagnóstico Fisioterapéutico:</strong> {formData.comprehensivePlan.medicalDiagnosis || 'N/A'}</p>
-                        <p><strong>Código CIE-10 / CIE-11:</strong> {formData.comprehensivePlan.cieCode || 'N/A'}</p>
-                        <p><strong>Código CIF:</strong> {formData.comprehensivePlan.cifCode || 'N/A'}</p>
-                        <p><strong>Plan de Tratamiento:</strong> {formData.comprehensivePlan.treatmentPlan || 'N/A'}</p>
-                        <p className="pt-1 font-semibold text-emerald-800">
-                            ✓ Consentimiento Informado Aceptado por el Paciente / Tutor.
-                        </p>
-                    </div>
+                    {/* HOJA 6 IMPRESA: EVALUACIÓN POSTURAL & MARCHA */}
+                    <div className="print-break space-y-4 mb-6 pt-4">
+                        <h2 className="text-xs font-black bg-slate-100 text-black border border-slate-400 px-3 py-1.5 rounded uppercase tracking-wider">
+                            HOJA 6: EVALUACIÓN POSTURAL & ANÁLISIS DE MARCHA
+                        </h2>
+                        <div className="grid grid-cols-1 gap-3 text-xs">
+                            <div className="p-3 border border-slate-400 rounded-lg space-y-1 bg-white">
+                                <strong className="block border-b border-slate-300 pb-1">Vista Anterior (Frontal):</strong>
+                                <p className="whitespace-pre-line text-black">
+                                    {typeof (formData.posturalEvaluation as any)?.frontal === 'string' && (formData.posturalEvaluation as any).frontal.trim()
+                                        ? (formData.posturalEvaluation as any).frontal
+                                        : 'No evaluada / Sin alteraciones observadas.'}
+                                </p>
+                            </div>
+                            <div className="p-3 border border-slate-400 rounded-lg space-y-1 bg-white">
+                                <strong className="block border-b border-slate-300 pb-1">Vista Lateral (Sagital):</strong>
+                                <p className="whitespace-pre-line text-black">
+                                    {typeof (formData.posturalEvaluation as any)?.lateral === 'string' && (formData.posturalEvaluation as any).lateral.trim()
+                                        ? (formData.posturalEvaluation as any).lateral
+                                        : 'No evaluada / Sin alteraciones observadas.'}
+                                </p>
+                            </div>
+                            <div className="p-3 border border-slate-400 rounded-lg space-y-1 bg-white">
+                                <strong className="block border-b border-slate-300 pb-1">Vista Posterior:</strong>
+                                <p className="whitespace-pre-line text-black">
+                                    {typeof (formData.posturalEvaluation as any)?.posterior === 'string' && (formData.posturalEvaluation as any).posterior.trim()
+                                        ? (formData.posturalEvaluation as any).posterior
+                                        : 'No evaluada / Sin alteraciones observadas.'}
+                                </p>
+                            </div>
 
-                    {/* FIRMAS ALINEADAS PERFECTAMENTE CON ESTAMPA DIGITAL */}
-                    <div className="pt-24 grid grid-cols-2 gap-12 text-xs">
-                        {/* Columna Paciente con Firma Estampada Oficial */}
-                        <div className="text-center">
-                            {(sealedSignatures.patient || (initialHistory ? '' : formData.comprehensivePlan.patientSignature)) ? (
-                                <img
-                                    src={sealedSignatures.patient || formData.comprehensivePlan.patientSignature}
-                                    alt="Firma Paciente"
-                                    className="h-12 mx-auto mb-1 object-contain"
-                                />
-                            ) : (
-                                <div className="h-12"></div>
-                            )}
-                            <div className="border-t border-slate-800 mb-2 w-full"></div>
-                            <p className="font-bold text-slate-900">{formData.patientName}</p>
-                            <p className="text-slate-500">Firma del Paciente / Tutor</p>
-                        </div>
-
-                        {/* Columna Fisioterapeuta */}
-                        <div className="text-center">
-                            {formData.comprehensivePlan.physioSignature ? (
-                                <img
-                                    src={formData.comprehensivePlan.physioSignature}
-                                    alt="Firma Fisioterapeuta"
-                                    className="h-12 mx-auto mb-1 object-contain"
-                                />
-                            ) : (
-                                <div className="h-12"></div>
-                            )}
-                            <div className="border-t border-slate-800 mb-2 w-full"></div>
-                            <p className="font-bold text-slate-900">{formData.therapistName}</p>
-                            <p className="text-slate-600">Cédula: {formData.comprehensivePlan.physioLicense || 'N/A'}</p>
-                            <p className="text-slate-500">Firma del Fisioterapeuta</p>
+                            {/* Sección de Marcha en la misma Hoja 6 impresa */}
+                            <div className="p-3 border border-slate-400 rounded-lg space-y-1 bg-slate-50">
+                                <strong className="block border-b border-slate-300 pb-1">Análisis Observacional de la Marcha:</strong>
+                                <p className="text-black">
+                                    <strong>Inicio y Patrón:</strong> {formData.gaitAnalysis.initialStep || 'No evaluado'}
+                                </p>
+                            </div>
                         </div>
                     </div>
-                </div>
 
-            </div>
+                    {/* HOJA 7 IMPRESA */}
+                    <div className="pt-4 space-y-4">
+                        <h2 className="text-xs font-black bg-slate-100 text-slate-900 border border-slate-300 px-3 py-1.5 rounded uppercase tracking-wider">HOJA 7: DIAGNÓSTICO CIF / CIE-10 & FIRMAS LEGALES</h2>
+                        <div className="text-xs space-y-2 border p-3 rounded">
+                            <p><strong>Diagnóstico Fisioterapéutico:</strong> {formData.comprehensivePlan.medicalDiagnosis || 'N/A'}</p>
+                            <p><strong>Código CIE-10 / CIE-11:</strong> {formData.comprehensivePlan.cieCode || 'N/A'}</p>
+                            <p><strong>Código CIF:</strong> {formData.comprehensivePlan.cifCode || 'N/A'}</p>
+                            <p><strong>Plan de Tratamiento:</strong> {formData.comprehensivePlan.treatmentPlan || 'N/A'}</p>
+                            <p className="pt-1 font-semibold text-emerald-800">
+                                ✓ Consentimiento Informado Aceptado por el Paciente / Tutor.
+                            </p>
+                        </div>
+
+                        {/* FIRMAS ALINEADAS PERFECTAMENTE CON ESTAMPA DIGITAL */}
+                        <div className="pt-24 grid grid-cols-2 gap-12 text-xs">
+                            {/* Columna Paciente con Firma Estampada Oficial */}
+                            <div className="text-center">
+                                {(sealedSignatures.patient || (initialHistory ? '' : formData.comprehensivePlan.patientSignature)) ? (
+                                    <img
+                                        src={sealedSignatures.patient || formData.comprehensivePlan.patientSignature}
+                                        alt="Firma Paciente"
+                                        className="h-12 mx-auto mb-1 object-contain"
+                                    />
+                                ) : (
+                                    <div className="h-12"></div>
+                                )}
+                                <div className="border-t border-slate-800 mb-2 w-full"></div>
+                                <p className="font-bold text-slate-900">{formData.patientName}</p>
+                                <p className="text-slate-500">Firma del Paciente / Tutor</p>
+                            </div>
+
+                            {/* Columna Fisioterapeuta */}
+                            <div className="text-center">
+                                {formData.comprehensivePlan.physioSignature ? (
+                                    <img
+                                        src={formData.comprehensivePlan.physioSignature}
+                                        alt="Firma Fisioterapeuta"
+                                        className="h-12 mx-auto mb-1 object-contain"
+                                    />
+                                ) : (
+                                    <div className="h-12"></div>
+                                )}
+                                <div className="border-t border-slate-800 mb-2 w-full"></div>
+                                <p className="font-bold text-slate-900">{formData.therapistName}</p>
+                                <p className="text-slate-600">Cédula: {formData.comprehensivePlan.physioLicense || 'N/A'}</p>
+                                <p className="text-slate-500">Firma del Fisioterapeuta</p>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>,
+                document.body
+            )}
         </>
     );
 };

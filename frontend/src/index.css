@@ -173,24 +173,29 @@
 
 /* ================= REGLAS DE IMPRESIÓN Y GENERACIÓN DE PDF ================= */
 @media print {
-
-    /* 1. Ocultar absolutamente TODO el contenido de la pantalla para evitar empalmes */
-    body * {
-        visibility: hidden !important;
+    @page {
+        size: letter portrait;
+        margin: 12mm;
     }
 
-    /* 2. Mostrar ÚNICAMENTE el expediente médico y sus elementos */
-    #clinical-history-print,
-    #clinical-history-print * {
-        visibility: visible !important;
+    /* 1. Ocultar la app principal (#root) cuando el expediente está abierto en portal */
+    body:has(#clinical-history-print)>#root {
+        display: none !important;
     }
 
-    /* 3. Posicionar el expediente en el inicio de la hoja impresa */
+    html,
+    body {
+        height: auto !important;
+        overflow: visible !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        background: #ffffff !important;
+    }
+
+    /* 2. Mostrar el expediente en flujo normal (static) directo en body para respetar saltos de página */
     #clinical-history-print {
         display: block !important;
-        position: absolute !important;
-        top: 0 !important;
-        left: 0 !important;
+        position: static !important;
         width: 100% !important;
         margin: 0 !important;
         padding: 0 !important;
@@ -198,7 +203,7 @@
         color: #000000 !important;
     }
 
-    /* 4. Colores clínicos forzados: texto negro puro */
+    /* 3. Colores clínicos forzados: texto negro puro */
     #clinical-history-print,
     #clinical-history-print p,
     #clinical-history-print span,
@@ -210,7 +215,7 @@
         print-color-adjust: exact !important;
     }
 
-    /* 5. Banners de sección: recuadro formal con texto negro */
+    /* 4. Banners de sección: recuadro formal con texto negro */
     #clinical-history-print h2 {
         background-color: #f1f5f9 !important;
         color: #000000 !important;
@@ -220,7 +225,7 @@
         print-color-adjust: exact !important;
     }
 
-    /* Tablas clínicas (Página 2 - Evaluación Muscular): encabezados gris claro con texto negro */
+    /* 5. Tablas clínicas (Página 2 - Evaluación Muscular): encabezados gris claro con texto negro */
     #clinical-history-print thead tr,
     #clinical-history-print th {
         background-color: #f1f5f9 !important;
@@ -236,9 +241,12 @@
         border: 1px solid #94a3b8 !important;
     }
 
-    /* 6. Saltos de página estrictos */
-    .print-break {
+    /* 6. Saltos de página estrictos: cada HOJA en su propia página */
+    #clinical-history-print .print-break {
+        display: block !important;
         page-break-after: always !important;
         break-after: page !important;
+        page-break-inside: avoid !important;
+        break-inside: avoid !important;
     }
 }

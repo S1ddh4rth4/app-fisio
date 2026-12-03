@@ -25,6 +25,7 @@ public class UserService {
     private final com.fisitec.appfisio.repository.ClinicalHistoryRepository clinicalHistoryRepository;
     private final com.fisitec.appfisio.repository.ExercisePrescriptionRepository prescriptionRepository;
     private final com.fisitec.appfisio.repository.PatientPackageRepository patientPackageRepository;
+    private final com.fisitec.appfisio.repository.PatientMedicalAlertRepository patientMedicalAlertRepository;
     private final AuditService auditService;
     private final MfaService mfaService;
     private final BCryptPasswordEncoder passwordEncoder;
@@ -35,6 +36,7 @@ public class UserService {
             com.fisitec.appfisio.repository.ClinicalHistoryRepository clinicalHistoryRepository,
             com.fisitec.appfisio.repository.ExercisePrescriptionRepository prescriptionRepository,
             com.fisitec.appfisio.repository.PatientPackageRepository patientPackageRepository,
+            com.fisitec.appfisio.repository.PatientMedicalAlertRepository patientMedicalAlertRepository,
             AuditService auditService,
             MfaService mfaService,
             @Lazy BCryptPasswordEncoder passwordEncoder) {
@@ -44,6 +46,7 @@ public class UserService {
         this.clinicalHistoryRepository = clinicalHistoryRepository;
         this.prescriptionRepository = prescriptionRepository;
         this.patientPackageRepository = patientPackageRepository;
+        this.patientMedicalAlertRepository = patientMedicalAlertRepository;
         this.auditService = auditService;
         this.mfaService = mfaService;
         this.passwordEncoder = passwordEncoder;
@@ -372,8 +375,9 @@ public class UserService {
         boolean hasHistories = !clinicalHistoryRepository.findByPatientIdOrderByCreatedAtDesc(patientId).isEmpty();
         boolean hasPrescriptions = !prescriptionRepository.findByPatientIdOrderByCreatedAtDesc(patientId).isEmpty();
         boolean hasPackages = !patientPackageRepository.findByPatientIdOrderByCreatedAtDesc(patientId).isEmpty();
+        boolean hasMedicalAlerts = patientMedicalAlertRepository.existsByPatientId(patientId);
 
-        if (!hasAppointments && !hasHistories && !hasPrescriptions && !hasPackages) {
+        if (!hasAppointments && !hasHistories && !hasPrescriptions && !hasPackages && !hasMedicalAlerts) {
             String deletedUsername = patient.getUsername();
             String deletedEmail = patient.getEmail();
             userRepository.delete(patient);

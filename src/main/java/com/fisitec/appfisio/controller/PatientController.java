@@ -1,7 +1,13 @@
 package com.fisitec.appfisio.controller;
 
+import com.fisitec.appfisio.dto.PatientMedicalAlertRequestDTO;
+import com.fisitec.appfisio.dto.PatientMedicalAlertResponseDTO;
 import com.fisitec.appfisio.dto.PatientRegisterRequestDTO;
+import com.fisitec.appfisio.dto.PatientSummaryDTO;
 import com.fisitec.appfisio.service.PatientService;
+import com.fisitec.appfisio.service.PatientSummaryService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.PageRequest;
@@ -15,9 +21,11 @@ import org.springframework.web.bind.annotation.*;
 @RestController
 @RequestMapping("/api/v1/patients")
 @RequiredArgsConstructor
+@Tag(name = "Pacientes y Resumen Clínico", description = "Directorio de pacientes, alertas médicas rápidas y resumen 360° del expediente")
 public class PatientController {
 
     private final PatientService patientService;
+    private final PatientSummaryService patientSummaryService;
     private final com.fisitec.appfisio.service.UserService userService;
 
     @GetMapping
@@ -72,5 +80,24 @@ public class PatientController {
             Authentication authentication) {
         String resultMessage = userService.deleteAndAnonymizePatient(patientId, authentication.getName());
         return ResponseEntity.ok(java.util.Map.of("message", resultMessage));
+    }
+
+    @GetMapping("/{patientId}/summary")
+    @PreAuthorize("hasAnyRole('ADMIN', 'FISIOTERAPEUTA', 'PACIENTE')")
+    @Operation(summary = "Obtener Resumen 360° del expediente del paciente (ficha, alertas, citas, notas y rutinas)")
+    public ResponseEntity<PatientSummaryDTO> getPatientSummary(
+            @PathVariable String patientId,
+            Authentication authentication) {
+        return ResponseEntity.ok(patientSummaryService.getPatientSummary(patientId, authentication));
+    }
+
+    @PutMapping("/{patientId}/medical-alerts")
+    @PreAuthorize("hasAnyRole('ADMIN', 'FISIOTERAPEUTA')")
+    @Operation(summary = "Registrar o actualizar alertas médicas rápidas (alergias, antecedentes y medicación)")
+    public ResponseEntity<PatientMedicalAlertResponseDTO> upsertMedicalAlerts(
+            @PathVariable String patientId,
+            @Valid @RequestBody PatientMedicalAlertRequestDTO request,
+            Authentication authentication) {
+        return ResponseEntity.ok(patientSummaryService.upsertMedicalAlerts(patientId, request, authentication));
     }
 }

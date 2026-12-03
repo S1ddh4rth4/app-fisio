@@ -1,5 +1,10 @@
 import api from '../../../api/axios';
-import type { PatientDTO } from '../../../types/patient';
+import type {
+    PatientDTO,
+    PatientMedicalAlertRequestDTO,
+    PatientMedicalAlertResponseDTO,
+    PatientSummaryDTO,
+} from '../../../types/patient';
 
 export const patientService = {
     // Obtener listado de pacientes
@@ -25,6 +30,24 @@ export const patientService = {
     // Borrado inteligente (si fue creado por error) o Derecho al Olvido
     delete: async (patientId: string): Promise<{ message: string }> => {
         const response = await api.delete<{ message: string }>(`/v1/patients/${patientId}`);
+        return response.data;
+    },
+
+    // Obtener Resumen 360° del expediente del paciente
+    getSummary: async (patientId: string): Promise<PatientSummaryDTO> => {
+        const response = await api.get<PatientSummaryDTO>(`/v1/patients/${patientId}/summary`);
+        return response.data;
+    },
+
+    // Registrar o actualizar alertas médicas rápidas (alergias, antecedentes y medicación)
+    upsertMedicalAlerts: async (
+        patientId: string,
+        data: PatientMedicalAlertRequestDTO
+    ): Promise<PatientMedicalAlertResponseDTO> => {
+        const response = await api.put<PatientMedicalAlertResponseDTO>(
+            `/v1/patients/${patientId}/medical-alerts`,
+            data
+        );
         return response.data;
     },
 };

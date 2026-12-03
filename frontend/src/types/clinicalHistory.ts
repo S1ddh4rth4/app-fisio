@@ -25,6 +25,8 @@ export interface ClinicalHistoryData {
     consultationReason: string;
     previousTreatments: string;
     currentMedication: string; //  NUEVO: Fármacos actuales / contraindicaciones
+    allergiesText?: string; // Alergias sincronizadas con Alertas Médicas
+    pathologicalHistoryText?: string; // Antecedentes patológicos sincronizados con Alertas Médicas
     pathologicalHistory: Record<string, { yes: boolean; no: boolean; details: string }>;
     vitals: { bp: string; temp: string; hr: string; rr: string; spo2: string }; //  spo2 NUEVO
     spasms: { present: boolean; location: string };
