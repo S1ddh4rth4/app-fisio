@@ -175,7 +175,7 @@ export const AppointmentModal = ({ isOpen, onClose, onSuccess, initialDate }: Ap
     return (
         <>
             <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-xs">
-                <div className="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-8 shadow-xl border border-slate-200 animate-in fade-in zoom-in-95 duration-200">
+                <div className="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-8 shadow-xl border border-slate-200 animate-in fade-in zoom-in-95 duration-200 max-h-[90vh] overflow-y-auto">
                     <div className="flex items-center justify-between pb-4 border-b border-slate-100">
                         <div>
                             <h2 className="text-xl font-bold text-slate-900">Agendar Nueva Cita</h2>

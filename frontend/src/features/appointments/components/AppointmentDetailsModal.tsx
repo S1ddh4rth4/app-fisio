@@ -288,8 +288,8 @@ export const AppointmentDetailsModal = ({ isOpen, onClose, appointment, onUpdate
     };
 
     return (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs">
-            <div className={`bg-white rounded-3xl ${patientSummary ? 'max-w-5xl' : 'max-w-2xl'} w-full max-h-[90vh] shadow-2xl border border-slate-200 overflow-hidden flex flex-col lg:flex-row animate-in fade-in zoom-in-95 duration-200`}>
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-slate-900/60 backdrop-blur-xs">
+            <div className={`bg-white rounded-3xl ${patientSummary ? 'max-w-5xl' : 'max-w-2xl'} w-full max-h-[92vh] shadow-2xl border border-slate-200 overflow-y-auto lg:overflow-hidden flex flex-col lg:flex-row animate-in fade-in zoom-in-95 duration-200`}>
 
                 {/* Columna Izquierda: Panel 360° estilo Huli */}
                 {patientSummary && (
@@ -303,7 +303,7 @@ export const AppointmentDetailsModal = ({ isOpen, onClose, appointment, onUpdate
                 )}
 
                 {/* Columna Derecha: Expediente de Sesión actual */}
-                <div className="flex-1 min-w-0 flex flex-col max-h-[90vh] overflow-y-auto">
+                <div className="flex-1 min-w-0 flex flex-col lg:max-h-[90vh] lg:overflow-y-auto">
 
                     {/* Header Dinámico */}
                     <div className={`px-6 py-4 flex items-center justify-between border-b ${appointment.status === 'COMPLETED' ? 'bg-emerald-50 border-emerald-100' : 'bg-slate-50 border-slate-100'}`}>
@@ -322,7 +322,7 @@ export const AppointmentDetailsModal = ({ isOpen, onClose, appointment, onUpdate
                     </div>
 
                     {/* Navegación de Pestañas */}
-                    <div className="flex border-b border-slate-100 px-6 pt-2 bg-slate-50/50">
+                    <div className="flex border-b border-slate-100 px-2 sm:px-6 pt-2 bg-slate-50/50 overflow-x-auto whitespace-nowrap">
                         <button onClick={() => setActiveTab('RESUMEN')} className={`px-4 py-3 text-sm font-bold border-b-2 transition-colors flex items-center gap-2 cursor-pointer ${activeTab === 'RESUMEN' ? 'border-indigo-600 text-indigo-700' : 'border-transparent text-slate-500 hover:text-slate-700'}`}>
                             <CalendarDays className="w-4 h-4" /> Resumen
                         </button>
@@ -335,7 +335,7 @@ export const AppointmentDetailsModal = ({ isOpen, onClose, appointment, onUpdate
                     </div>
 
                     {/* Contenedor Principal */}
-                    <div className="p-6 bg-white min-h-[350px]">
+                    <div className="p-4 sm:p-6 bg-white min-h-[350px]">
                         {error && (
                             <div className="mb-4 p-3 bg-rose-50 border border-rose-200 rounded-xl flex items-center gap-2 text-sm text-rose-800">
                                 <AlertCircle className="w-4 h-4 text-rose-600 shrink-0" /> {error}
@@ -345,7 +345,7 @@ export const AppointmentDetailsModal = ({ isOpen, onClose, appointment, onUpdate
                         {/* PESTAÑA 1: RESUMEN */}
                         {activeTab === 'RESUMEN' && (
                             <div className="space-y-4 animate-in fade-in slide-in-from-right-4 duration-300">
-                                <div className="grid grid-cols-2 gap-4">
+                                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                                     <div className="p-4 bg-slate-50 rounded-2xl border border-slate-100">
                                         <div className="flex items-center gap-2 mb-1 text-slate-500"><User className="w-4 h-4" /> <span className="text-xs font-bold uppercase tracking-wider">Paciente</span></div>
                                         <p className="font-semibold text-slate-900 text-lg">{appointment.patientName}</p>

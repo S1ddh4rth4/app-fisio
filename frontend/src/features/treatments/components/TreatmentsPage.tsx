@@ -276,7 +276,7 @@ export const TreatmentsPage = () => {
             {/* Modal de Detalle Completo para Pacientes y Staff (Punto 7) */}
             {selectedDetailTreatment && (
                 <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs">
-                    <div className="bg-white rounded-3xl max-w-lg w-full shadow-2xl border border-slate-200 overflow-hidden flex flex-col animate-in fade-in zoom-in-95 duration-200">
+                    <div className="bg-white rounded-3xl max-w-lg w-full shadow-2xl border border-slate-200 max-h-[90vh] overflow-y-auto flex flex-col animate-in fade-in zoom-in-95 duration-200">
                         <div className="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
                             <div className="flex items-center gap-2">
                                 <div className="w-9 h-9 bg-teal-50 text-teal-600 rounded-xl flex items-center justify-center">

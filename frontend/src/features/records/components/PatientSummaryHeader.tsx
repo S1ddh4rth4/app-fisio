@@ -122,7 +122,7 @@ export const PatientSummaryHeader = ({
     };
 
     return (
-        <aside className="w-full lg:w-80 shrink-0 bg-white border-b lg:border-b-0 lg:border-r border-slate-200 flex flex-col max-h-[82vh]">
+        <aside className="w-full lg:w-80 shrink-0 bg-white border-b lg:border-b-0 lg:border-r border-slate-200 flex flex-col lg:max-h-[90vh]">
             {/* Cabecera vertical estilo Huli: Foto circular + Nombre + N° Expediente */}
             <div className="p-5 pb-0">
                 <div className="flex items-center gap-3.5">
@@ -191,7 +191,7 @@ export const PatientSummaryHeader = ({
             </div>
 
             {/* Cuerpo desplazable verticalmente */}
-            <div className="flex-1 overflow-y-auto">
+            <div className="flex-1 lg:overflow-y-auto">
                 {activeTab === 'RESUMEN' ? (
                     <div>
                         {/* Bloque 1: Antecedentes patológicos */}

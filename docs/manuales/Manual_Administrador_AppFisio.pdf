@@ -1,0 +1,244 @@
+%PDF-1.4
+%‚„œ”
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [6 0 R 8 0 R] /Count 2 >>
+endobj
+3 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>
+endobj
+4 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>
+endobj
+5 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Oblique /Encoding /WinAnsiEncoding >>
+endobj
+6 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 7 0 R >>
+endobj
+7 0 obj
+<< /Length 6260 >>
+stream
+0.427 0.157 0.851 rg 48.00 638.00 516.00 112.00 re f
+1.000 1.000 1.000 rg
+BT /F2 8.50 Tf 68.00 726.00 Td (APPFISIO  \225  MANUAL OFICIAL DE USUARIO  \225  ROL: ADMINISTRADOR) Tj ET
+1.000 1.000 1.000 rg
+BT /F2 20.00 Tf 68.00 698.00 Td (Manual del Administrador) Tj ET
+0.940 0.970 1.000 rg
+BT /F1 10.00 Tf 68.00 676.00 Td (Gu\355a operativa completa para direcci\363n cl\355nica, control de personal, supervisi\363n de expedientes,) Tj ET
+0.940 0.970 1.000 rg
+BT /F1 10.00 Tf 68.00 662.00 Td (cat\341logo y corte de caja.) Tj ET
+0.961 0.953 1.000 rg 0.427 0.157 0.851 RG 0.80 w 48.00 522.00 516.00 94.00 re B
+0.427 0.157 0.851 rg
+BT /F2 8.50 Tf 62.00 600.00 Td (ALCANCE DEL ROL Y M\323DULOS DISPONIBLES) Tj ET
+0.118 0.161 0.231 rg
+BT /F1 9.50 Tf 62.00 585.00 Td (El Administrador posee visibilidad global de toda la cl\355nica: administra cuentas del personal, reasigna carteras) Tj ET
+0.118 0.161 0.231 rg
+BT /F1 9.50 Tf 62.00 572.00 Td (de pacientes, audita ingresos diarios y supervisa el cumplimiento normativo \(NOM-004 y protecci\363n de datos\).) Tj ET
+0.059 0.090 0.165 rg
+BT /F2 9.20 Tf 62.00 556.00 Td (Men\372s habilitados: Inicio  |  Citas  |  Prescripciones  |  Pacientes  |  Expedientes  |  Tratamientos  | ) Tj ET
+0.059 0.090 0.165 rg
+BT /F2 9.20 Tf 62.00 543.00 Td (Equipo  |  Perfil) Tj ET
+0.427 0.157 0.851 rg 48.00 484.00 4.50 20.00 re f
+0.059 0.090 0.165 rg
+BT /F2 13.00 Tf 60.00 489.00 Td (1. Ingreso Seguro y Configuraci\363n de Perfil) Tj ET
+0.886 0.910 0.941 RG 0.8 w 48.0 479.0 m 564.0 479.0 l S
+0.427 0.157 0.851 rg 50.00 468.50 4.50 4.50 re f
+0.059 0.090 0.165 rg
+BT /F2 9.60 Tf 61.00 466.00 Td (Inicio de sesi\363n: ) Tj ET
+0.200 0.255 0.333 rg
+BT /F1 9.60 Tf 138.57 466.00 Td (Ingresa con tu usuario o correo y contrase\361a. Si tu cuenta tiene una clave temporal, el sistema) Tj ET
+0.200 0.255 0.333 rg
+BT /F1 9.60 Tf 61.00 452.50 Td (solicitar\341 actualizarla antes de mostrar el panel.) Tj ET
+0.427 0.157 0.851 rg 50.00 438.00 4.50 4.50 re f
+0.059 0.090 0.165 rg
+BT /F2 9.60 Tf 61.00 435.50 Td (Datos profesionales y Avatar: ) Tj ET
+0.200 0.255 0.333 rg
+BT /F1 9.60 Tf 208.36 435.50 Td (En el men\372 'Perfil', registra tu nombre completo, tel\351fono, C\351dula Profesional y) Tj ET
+0.200 0.255 0.333 rg
+BT /F1 9.60 Tf 61.00 422.00 Td (fotograf\355a o logotipo institucional.) Tj ET
+0.427 0.157 0.851 rg 50.00 407.50 4.50 4.50 re f
+0.059 0.090 0.165 rg
+BT /F2 9.60 Tf 61.00 405.00 Td (Doble Factor de Autenticaci\363n \(2FA\): ) Tj ET
+0.200 0.255 0.333 rg
+BT /F1 9.60 Tf 245.51 405.00 Td (En 'Perfil' -> secci\363n Seguridad 2FA, haz clic en generar c\363digo QR,) Tj ET
+0.200 0.255 0.333 rg
+BT /F1 9.60 Tf 61.00 391.50 Td (escan\351alo con Google Authenticator o Apple Passwords e ingresa el c\363digo de 6 d\355gitos. Recomendado) Tj ET
+0.200 0.255 0.333 rg
+BT /F1 9.60 Tf 61.00 378.00 Td (obligatoriamente para cuentas de Administrador.) Tj ET
+0.427 0.157 0.851 rg 48.00 341.00 4.50 20.00 re f
+0.059 0.090 0.165 rg
+BT /F2 13.00 Tf 60.00 346.00 Td (2. Panel Cl\355nico y Corte de Caja \(Inicio\)) Tj ET
+0.886 0.910 0.941 RG 0.8 w 48.0 336.0 m 564.0 336.0 l S
+0.200 0.255 0.333 rg
+BT /F1 9.80 Tf 48.00 323.00 Td (Al iniciar sesi\363n visualizar\341s en tiempo real cuatro indicadores globales de toda la cl\355nica:) Tj ET
+0.427 0.157 0.851 rg 50.00 306.70 4.50 4.50 re f
+0.059 0.090 0.165 rg
+BT /F2 9.60 Tf 61.00 304.20 Td (Citas Hoy y Pr\363ximas Sesiones: ) Tj ET
+0.200 0.255 0.333 rg
+BT /F1 9.60 Tf 214.70 304.20 Td (Muestra todas las consultas agendadas del d\355a sin importar el fisioterapeuta) Tj ET
+0.200 0.255 0.333 rg
+BT /F1 9.60 Tf 61.00 290.70 Td (asignado.) Tj ET
+0.427 0.157 0.851 rg 50.00 276.20 4.50 4.50 re f
+0.059 0.090 0.165 rg
+BT /F2 9.60 Tf 61.00 273.70 Td (Pacientes y Tratamientos: ) Tj ET
+0.200 0.255 0.333 rg
+BT /F1 9.60 Tf 192.14 273.70 Td (Conteo total del padr\363n activo de pacientes y servicios registrados en la cl\355nica.) Tj ET
+0.427 0.157 0.851 rg 50.00 259.20 4.50 4.50 re f
+0.059 0.090 0.165 rg
+BT /F2 9.60 Tf 61.00 256.70 Td (Ingresos del D\355a \(Corte de Caja\): ) Tj ET
+0.200 0.255 0.333 rg
+BT /F1 9.60 Tf 226.50 256.70 Td (Suma autom\341tica de todas las sesiones cobradas en el d\355a en curso.) Tj ET
+0.427 0.157 0.851 rg 48.00 219.70 4.50 20.00 re f
+0.059 0.090 0.165 rg
+BT /F2 13.00 Tf 60.00 224.70 Td (3. Administraci\363n del Personal Cl\355nico \(Men\372 Equipo\)) Tj ET
+0.886 0.910 0.941 RG 0.8 w 48.0 214.7 m 564.0 214.7 l S
+0.200 0.255 0.333 rg
+BT /F1 9.80 Tf 48.00 201.70 Td (Este m\363dulo es exclusivo del Administrador para gestionar cuentas de Fisioterapeutas, Recepci\363n y otros) Tj ET
+0.200 0.255 0.333 rg
+BT /F1 9.80 Tf 48.00 187.90 Td (Administradores:) Tj ET
+0.427 0.157 0.851 rg 50.00 171.60 4.50 4.50 re f
+0.059 0.090 0.165 rg
+BT /F2 9.60 Tf 61.00 169.10 Td (Alta de nuevo integrante: ) Tj ET
+0.200 0.255 0.333 rg
+BT /F1 9.60 Tf 185.42 169.10 Td (Haz clic en '+ Registrar Personal', ingresa nombre completo, correo electr\363nico y) Tj ET
+0.200 0.255 0.333 rg
+BT /F1 9.60 Tf 61.00 155.60 Td (selecciona el rol \(Fisioterapeuta, Recepci\363n o Administrador\). El sistema genera usuario y clave temporal) Tj ET
+0.200 0.255 0.333 rg
+BT /F1 9.60 Tf 61.00 142.10 Td (autom\341ticamente.) Tj ET
+0.427 0.157 0.851 rg 50.00 127.60 4.50 4.50 re f
+0.059 0.090 0.165 rg
+BT /F2 9.60 Tf 61.00 125.10 Td (Suspender o Reactivar acceso: ) Tj ET
+0.200 0.255 0.333 rg
+BT /F1 9.60 Tf 210.76 125.10 Td (Al seleccionar un miembro del equipo puedes suspender su cuenta de inmediato) Tj ET
+0.200 0.255 0.333 rg
+BT /F1 9.60 Tf 61.00 111.60 Td (\(esto revoca sus sesiones abiertas en cualquier dispositivo sin perder la trazabilidad de las historias que firm\363\).) Tj ET
+0.427 0.157 0.851 rg 50.00 97.10 4.50 4.50 re f
+0.059 0.090 0.165 rg
+BT /F2 9.60 Tf 61.00 94.60 Td (Eliminar cuenta creada por error: ) Tj ET
+0.200 0.255 0.333 rg
+BT /F1 9.60 Tf 226.50 94.60 Td (Solo disponible si el profesional a\372n no tiene pacientes asignados, citas ni) Tj ET
+0.200 0.255 0.333 rg
+BT /F1 9.60 Tf 61.00 81.10 Td (historias cl\355nicas firmadas.) Tj ET
+0.886 0.910 0.941 RG 0.7 w 48.0 40.0 m 564.0 40.0 l S
+0.392 0.455 0.545 rg
+BT /F1 8.2 Tf 48.00 27.0 Td (AppFisio - Sistema de Gesti\363n Fisioterap\351utica y Rehabilitaci\363n) Tj ET
+BT /F2 8.2 Tf 511.27 27.0 Td (P\341gina 1 de 2) Tj ET
+endstream
+endobj
+8 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 9 0 R >>
+endobj
+9 0 obj
+<< /Length 5406 >>
+stream
+0.392 0.455 0.545 rg
+BT /F1 8.50 Tf 48.00 756.00 Td (AppFisio  |  Manual del Administrador) Tj ET
+0.886 0.910 0.941 RG 0.7 w 48.0 750.0 m 564.0 750.0 l S
+1.000 0.984 0.922 rg 48.00 672.40 516.00 55.60 re f
+0.851 0.467 0.024 rg 48.00 672.40 4.00 55.60 re f
+0.573 0.251 0.055 rg
+BT /F2 8.80 Tf 62.00 714.00 Td (REGLA DE TRAZABILIDAD LEGAL) Tj ET
+0.118 0.161 0.231 rg
+BT /F1 9.20 Tf 62.00 700.50 Td (Si un fisioterapeuta deja de laborar en la cl\355nica y ya atendi\363 pacientes, nunca elimines su registro: primero) Tj ET
+0.118 0.161 0.231 rg
+BT /F1 9.20 Tf 62.00 687.70 Td (reasigna sus pacientes en el men\372 Pacientes y despu\351s utiliza 'Suspender Cuenta'.) Tj ET
+0.427 0.157 0.851 rg 48.00 640.40 4.50 20.00 re f
+0.059 0.090 0.165 rg
+BT /F2 13.00 Tf 60.00 645.40 Td (4. Gesti\363n del Padr\363n de Pacientes y Derecho al Olvido) Tj ET
+0.886 0.910 0.941 RG 0.8 w 48.0 635.4 m 564.0 635.4 l S
+0.427 0.157 0.851 rg 50.00 624.90 4.50 4.50 re f
+0.059 0.090 0.165 rg
+BT /F2 9.60 Tf 61.00 622.40 Td (Alta r\341pida de paciente: ) Tj ET
+0.200 0.255 0.333 rg
+BT /F1 9.60 Tf 177.64 622.40 Td (En 'Pacientes' -> '+ Nuevo Paciente', captura nombre, correo, selecciona su) Tj ET
+0.200 0.255 0.333 rg
+BT /F1 9.60 Tf 61.00 608.90 Td (Fisioterapeuta de cabecera y confirma la aceptaci\363n del Aviso de Privacidad.) Tj ET
+0.427 0.157 0.851 rg 50.00 594.40 4.50 4.50 re f
+0.059 0.090 0.165 rg
+BT /F2 9.60 Tf 61.00 591.90 Td (Reasignar Fisioterapeuta \(Exclusivo Admin\): ) Tj ET
+0.200 0.255 0.333 rg
+BT /F1 9.60 Tf 279.78 591.90 Td (Abre la ficha de cualquier paciente, elige otro profesional en) Tj ET
+0.200 0.255 0.333 rg
+BT /F1 9.60 Tf 61.00 578.40 Td ('Cambiar Fisioterapeuta Asignado' y pulsa 'Guardar'. El cambio queda registrado en la bit\341cora de auditor\355a.) Tj ET
+0.427 0.157 0.851 rg 50.00 563.90 4.50 4.50 re f
+0.059 0.090 0.165 rg
+BT /F2 9.60 Tf 61.00 561.40 Td (Borrado Inteligente / Derecho al Olvido: ) Tj ET
+0.200 0.255 0.333 rg
+BT /F1 9.60 Tf 254.54 561.40 Td (Si un paciente fue creado por error \(0 citas, 0 historias, 0 alertas, 0) Tj ET
+0.200 0.255 0.333 rg
+BT /F1 9.60 Tf 61.00 547.90 Td (paquetes\), el bot\363n eliminar libera su correo por completo. Si ya tiene historial cl\355nico, el sistema anonimiza sus) Tj ET
+0.200 0.255 0.333 rg
+BT /F1 9.60 Tf 61.00 534.40 Td (datos personales conservando la integridad contable y normativa.) Tj ET
+0.427 0.157 0.851 rg 48.00 497.40 4.50 20.00 re f
+0.059 0.090 0.165 rg
+BT /F2 13.00 Tf 60.00 502.40 Td (5. Supervisi\363n de Citas, Sesi\363n 360\260 y Cobranza) Tj ET
+0.886 0.910 0.941 RG 0.8 w 48.0 492.4 m 564.0 492.4 l S
+0.427 0.157 0.851 rg 50.00 481.90 4.50 4.50 re f
+0.059 0.090 0.165 rg
+BT /F2 9.60 Tf 61.00 479.40 Td (Agendar y vender paquetes: ) Tj ET
+0.200 0.255 0.333 rg
+BT /F1 9.60 Tf 195.59 479.40 Td (En 'Citas' puedes alternar entre Calendario y Lista, agendar sesiones para cualquier) Tj ET
+0.200 0.255 0.333 rg
+BT /F1 9.60 Tf 61.00 465.90 Td (profesional y vender bonos/paquetes de sesiones.) Tj ET
+0.427 0.157 0.851 rg 50.00 451.40 4.50 4.50 re f
+0.059 0.090 0.165 rg
+BT /F2 9.60 Tf 61.00 448.90 Td (Expediente de Sesi\363n 360\260: ) Tj ET
+0.200 0.255 0.333 rg
+BT /F1 9.60 Tf 192.23 448.90 Td (Al abrir cualquier cita ver\341s a la izquierda el Panel 360\260 del paciente \(Antecedentes) Tj ET
+0.200 0.255 0.333 rg
+BT /F1 9.60 Tf 61.00 435.40 Td (patol\363gicos, Alergias, Medicaci\363n actual y Consultas anteriores desplegables\) y a la derecha las pesta\361as) Tj ET
+0.200 0.255 0.333 rg
+BT /F1 9.60 Tf 61.00 421.90 Td (Resumen, Evoluci\363n y Caja y Cobro.) Tj ET
+0.427 0.157 0.851 rg 50.00 407.40 4.50 4.50 re f
+0.059 0.090 0.165 rg
+BT /F2 9.60 Tf 61.00 404.90 Td (Reversi\363n de cobros: ) Tj ET
+0.200 0.255 0.333 rg
+BT /F1 9.60 Tf 163.34 404.90 Td (Si hubo un error al cobrar una sesi\363n o descontar un paquete, entra a la pesta\361a 'Caja y) Tj ET
+0.200 0.255 0.333 rg
+BT /F1 9.60 Tf 61.00 391.40 Td (Cobro' de la cita pagada y pulsa 'Revertir / Corregir Cobro por Error' \(si fue con paquete, la sesi\363n regresa) Tj ET
+0.200 0.255 0.333 rg
+BT /F1 9.60 Tf 61.00 377.90 Td (autom\341ticamente al saldo del paciente\).) Tj ET
+0.427 0.157 0.851 rg 48.00 340.90 4.50 20.00 re f
+0.059 0.090 0.165 rg
+BT /F2 13.00 Tf 60.00 345.90 Td (6. Expedientes, Prescripciones y Cat\341logo) Tj ET
+0.886 0.910 0.941 RG 0.8 w 48.0 335.9 m 564.0 335.9 l S
+0.427 0.157 0.851 rg 50.00 325.40 4.50 4.50 re f
+0.059 0.090 0.165 rg
+BT /F2 9.60 Tf 61.00 322.90 Td (Expedientes e Impresi\363n en 7 Hojas: ) Tj ET
+0.200 0.255 0.333 rg
+BT /F1 9.60 Tf 236.30 322.90 Td (En 'Expedientes' o desde una cita puedes abrir cualquier Historia Cl\355nica de) Tj ET
+0.200 0.255 0.333 rg
+BT /F1 9.60 Tf 61.00 309.40 Td (7 p\341ginas y pulsar 'Imprimir / PDF' para generar el documento paginado hoja por hoja con firmas digitales.) Tj ET
+0.427 0.157 0.851 rg 50.00 294.90 4.50 4.50 re f
+0.059 0.090 0.165 rg
+BT /F2 9.60 Tf 61.00 292.40 Td (Prescripciones y Tratamientos: ) Tj ET
+0.200 0.255 0.333 rg
+BT /F1 9.60 Tf 216.62 292.40 Td (Supervisa todas las rutinas de ejercicios activas y administra el cat\341logo global) Tj ET
+0.200 0.255 0.333 rg
+BT /F1 9.60 Tf 61.00 278.90 Td (de terapias, duraciones y precios.) Tj ET
+0.886 0.910 0.941 RG 0.7 w 48.0 40.0 m 564.0 40.0 l S
+0.392 0.455 0.545 rg
+BT /F1 8.2 Tf 48.00 27.0 Td (AppFisio - Sistema de Gesti\363n Fisioterap\351utica y Rehabilitaci\363n) Tj ET
+BT /F2 8.2 Tf 511.27 27.0 Td (P\341gina 2 de 2) Tj ET
+endstream
+endobj
+xref
+0 10
+0000000000 65535 f 
+0000000015 00000 n 
+0000000064 00000 n 
+0000000127 00000 n 
+0000000224 00000 n 
+0000000326 00000 n 
+0000000431 00000 n 
+0000000577 00000 n 
+0000006889 00000 n 
+0000007035 00000 n 
+trailer
+<< /Size 10 /Root 1 0 R >>
+startxref
+12493
+%%EOF

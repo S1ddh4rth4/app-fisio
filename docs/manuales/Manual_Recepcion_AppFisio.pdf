@@ -1,0 +1,208 @@
+%PDF-1.4
+%‚„œ”
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [6 0 R 8 0 R] /Count 2 >>
+endobj
+3 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>
+endobj
+4 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>
+endobj
+5 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Oblique /Encoding /WinAnsiEncoding >>
+endobj
+6 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 7 0 R >>
+endobj
+7 0 obj
+<< /Length 5767 >>
+stream
+0.008 0.518 0.780 rg 48.00 638.00 516.00 112.00 re f
+1.000 1.000 1.000 rg
+BT /F2 8.50 Tf 68.00 726.00 Td (APPFISIO  \225  MANUAL OFICIAL DE USUARIO  \225  ROL: RECEPCI\323N) Tj ET
+1.000 1.000 1.000 rg
+BT /F2 20.00 Tf 68.00 698.00 Td (Manual de Recepci\363n) Tj ET
+0.940 0.970 1.000 rg
+BT /F1 10.00 Tf 68.00 676.00 Td (Gu\355a operativa de atenci\363n en mostrador: registro de pacientes, control de agendas por) Tj ET
+0.940 0.970 1.000 rg
+BT /F1 10.00 Tf 68.00 662.00 Td (fisioterapeuta, venta de paquetes y cobros.) Tj ET
+0.941 0.976 1.000 rg 0.008 0.518 0.780 RG 0.80 w 48.00 535.00 516.00 81.00 re B
+0.008 0.518 0.780 rg
+BT /F2 8.50 Tf 62.00 600.00 Td (ALCANCE DEL ROL Y M\323DULOS DISPONIBLES) Tj ET
+0.118 0.161 0.231 rg
+BT /F1 9.50 Tf 62.00 585.00 Td (El rol de Recepci\363n coordina la operaci\363n diaria de agendas, altas de pacientes y caja de toda la cl\355nica,) Tj ET
+0.118 0.161 0.231 rg
+BT /F1 9.50 Tf 62.00 572.00 Td (manteniendo resguardada la informaci\363n cl\355nica sensible por normativa de privacidad m\351dica.) Tj ET
+0.059 0.090 0.165 rg
+BT /F2 9.20 Tf 62.00 556.00 Td (Men\372s habilitados: Inicio  |  Citas  |  Pacientes  |  Tratamientos  |  Perfil) Tj ET
+0.008 0.518 0.780 rg 48.00 497.00 4.50 20.00 re f
+0.059 0.090 0.165 rg
+BT /F2 13.00 Tf 60.00 502.00 Td (1. Acceso Inicial y Seguridad de Cuenta) Tj ET
+0.886 0.910 0.941 RG 0.8 w 48.0 492.0 m 564.0 492.0 l S
+0.008 0.518 0.780 rg 50.00 481.50 4.50 4.50 re f
+0.059 0.090 0.165 rg
+BT /F2 9.60 Tf 61.00 479.00 Td (Primer inicio de sesi\363n: ) Tj ET
+0.200 0.255 0.333 rg
+BT /F1 9.60 Tf 175.72 479.00 Td (Ingresa con el usuario y clave temporal proporcionados por Administraci\363n. El sistema) Tj ET
+0.200 0.255 0.333 rg
+BT /F1 9.60 Tf 61.00 465.50 Td (solicitar\341 crear tu contrase\361a personal antes de continuar.) Tj ET
+0.008 0.518 0.780 rg 50.00 451.00 4.50 4.50 re f
+0.059 0.090 0.165 rg
+BT /F2 9.60 Tf 61.00 448.50 Td (Perfil y 2FA: ) Tj ET
+0.200 0.255 0.333 rg
+BT /F1 9.60 Tf 126.18 448.50 Td (En el men\372 'Perfil' actualiza tu nombre, tel\351fono y activa la verificaci\363n en dos pasos \(2FA\) si la) Tj ET
+0.200 0.255 0.333 rg
+BT /F1 9.60 Tf 61.00 435.00 Td (cl\355nica as\355 lo dispone.) Tj ET
+0.008 0.518 0.780 rg 48.00 398.00 4.50 20.00 re f
+0.059 0.090 0.165 rg
+BT /F2 13.00 Tf 60.00 403.00 Td (2. Tablero Operativo del D\355a \(Inicio\)) Tj ET
+0.886 0.910 0.941 RG 0.8 w 48.0 393.0 m 564.0 393.0 l S
+0.008 0.518 0.780 rg 50.00 382.50 4.50 4.50 re f
+0.059 0.090 0.165 rg
+BT /F2 9.60 Tf 61.00 380.00 Td (Vista panor\341mica: ) Tj ET
+0.200 0.255 0.333 rg
+BT /F1 9.60 Tf 150.09 380.00 Td (Revisa cu\341ntas citas hay programadas hoy en la cl\355nica, la lista de 'Pr\363ximas Sesiones de Hoy') Tj ET
+0.200 0.255 0.333 rg
+BT /F1 9.60 Tf 61.00 366.50 Td (con horario y paciente, y el monto acumulado en 'Ingresos del D\355a' para tu corte de caja.) Tj ET
+0.008 0.518 0.780 rg 48.00 329.50 4.50 20.00 re f
+0.059 0.090 0.165 rg
+BT /F2 13.00 Tf 60.00 334.50 Td (3. Alta de Pacientes y Asignaci\363n de Fisioterapeuta) Tj ET
+0.886 0.910 0.941 RG 0.8 w 48.0 324.5 m 564.0 324.5 l S
+0.008 0.518 0.780 rg 50.00 314.00 4.50 4.50 re f
+0.059 0.090 0.165 rg
+BT /F2 9.60 Tf 61.00 311.50 Td (Registrar paciente nuevo: ) Tj ET
+0.200 0.255 0.333 rg
+BT /F1 9.60 Tf 187.82 311.50 Td (Ve a 'Pacientes' -> '+ Nuevo Paciente' \(o hazlo directo desde la ventana de 'Agendar) Tj ET
+0.200 0.255 0.333 rg
+BT /F1 9.60 Tf 61.00 298.00 Td (Nueva Cita'\).) Tj ET
+0.008 0.518 0.780 rg 50.00 283.50 4.50 4.50 re f
+0.059 0.090 0.165 rg
+BT /F2 9.60 Tf 61.00 281.00 Td (Elegir Fisioterapeuta asignado: ) Tj ET
+0.200 0.255 0.333 rg
+BT /F1 9.60 Tf 214.31 281.00 Td (Captura nombre completo, correo electr\363nico del paciente, selecciona en el) Tj ET
+0.200 0.255 0.333 rg
+BT /F1 9.60 Tf 61.00 267.50 Td (desplegable qu\351 Fisioterapeuta lo atender\341 y marca la casilla de aceptaci\363n del Aviso de Privacidad.) Tj ET
+0.008 0.518 0.780 rg 50.00 253.00 4.50 4.50 re f
+0.059 0.090 0.165 rg
+BT /F2 9.60 Tf 61.00 250.50 Td (Entrega de accesos: ) Tj ET
+0.200 0.255 0.333 rg
+BT /F1 9.60 Tf 160.36 250.50 Td (Al guardar, el sistema env\355a las credenciales por correo al paciente y te muestra en) Tj ET
+0.200 0.255 0.333 rg
+BT /F1 9.60 Tf 61.00 237.00 Td (pantalla su usuario y contrase\361a temporal para que puedas compart\355rselos f\341cilmente por WhatsApp si lo) Tj ET
+0.200 0.255 0.333 rg
+BT /F1 9.60 Tf 61.00 223.50 Td (requiere.) Tj ET
+0.008 0.518 0.780 rg 48.00 186.50 4.50 20.00 re f
+0.059 0.090 0.165 rg
+BT /F2 13.00 Tf 60.00 191.50 Td (4. Control de Agenda Global \(Men\372 Citas\)) Tj ET
+0.886 0.910 0.941 RG 0.8 w 48.0 181.5 m 564.0 181.5 l S
+0.008 0.518 0.780 rg 50.00 171.00 4.50 4.50 re f
+0.059 0.090 0.165 rg
+BT /F2 9.60 Tf 61.00 168.50 Td (Modos Calendario y Lista: ) Tj ET
+0.200 0.255 0.333 rg
+BT /F1 9.60 Tf 187.34 168.50 Td (Alterna entre vista mensual/diaria o lista completa para ubicar r\341pidamente espacios) Tj ET
+0.200 0.255 0.333 rg
+BT /F1 9.60 Tf 61.00 155.00 Td (disponibles.) Tj ET
+0.008 0.518 0.780 rg 50.00 140.50 4.50 4.50 re f
+0.059 0.090 0.165 rg
+BT /F2 9.60 Tf 61.00 138.00 Td (Agendar Nueva Cita: ) Tj ET
+0.200 0.255 0.333 rg
+BT /F1 9.60 Tf 160.84 138.00 Td (Pulsa '+ Nueva Cita', selecciona al paciente, elige al Fisioterapeuta Asignado, fecha y hora) Tj ET
+0.200 0.255 0.333 rg
+BT /F1 9.60 Tf 61.00 124.50 Td (libre \(los horarios ocupados se bloquean solos\), tipo de cita \(Valoraci\363n Inicial o Rehabilitaci\363n\) y modalidad \(En) Tj ET
+0.200 0.255 0.333 rg
+BT /F1 9.60 Tf 61.00 111.00 Td (Cl\355nica o A Domicilio\).) Tj ET
+0.886 0.910 0.941 RG 0.7 w 48.0 40.0 m 564.0 40.0 l S
+0.392 0.455 0.545 rg
+BT /F1 8.2 Tf 48.00 27.0 Td (AppFisio - Sistema de Gesti\363n Fisioterap\351utica y Rehabilitaci\363n) Tj ET
+BT /F2 8.2 Tf 511.27 27.0 Td (P\341gina 1 de 2) Tj ET
+endstream
+endobj
+8 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 9 0 R >>
+endobj
+9 0 obj
+<< /Length 3655 >>
+stream
+0.392 0.455 0.545 rg
+BT /F1 8.50 Tf 48.00 756.00 Td (AppFisio  |  Manual de Recepci\363n) Tj ET
+0.886 0.910 0.941 RG 0.7 w 48.0 750.0 m 564.0 750.0 l S
+0.008 0.518 0.780 rg 50.00 730.50 4.50 4.50 re f
+0.059 0.090 0.165 rg
+BT /F2 9.60 Tf 61.00 728.00 Td (Cancelar y liberar horario: ) Tj ET
+0.200 0.255 0.333 rg
+BT /F1 9.60 Tf 191.37 728.00 Td (Si un paciente se comunica para cancelar o reprogramar una cita a\372n no cobrada, haz) Tj ET
+0.200 0.255 0.333 rg
+BT /F1 9.60 Tf 61.00 714.50 Td (clic en la cita y pulsa 'Cancelar Cita y Liberar Horario' para que ese espacio vuelva a estar disponible de) Tj ET
+0.200 0.255 0.333 rg
+BT /F1 9.60 Tf 61.00 701.00 Td (inmediato.) Tj ET
+0.008 0.518 0.780 rg 48.00 664.00 4.50 20.00 re f
+0.059 0.090 0.165 rg
+BT /F2 13.00 Tf 60.00 669.00 Td (5. Venta de Paquetes y Cobro en Caja) Tj ET
+0.886 0.910 0.941 RG 0.8 w 48.0 659.0 m 564.0 659.0 l S
+0.008 0.518 0.780 rg 50.00 648.50 4.50 4.50 re f
+0.059 0.090 0.165 rg
+BT /F2 9.60 Tf 61.00 646.00 Td (Vender un Paquete / Bono de Sesiones: ) Tj ET
+0.200 0.255 0.333 rg
+BT /F1 9.60 Tf 249.45 646.00 Td (En 'Citas', utiliza la opci\363n de venta de paquete, elige al paciente, nombre) Tj ET
+0.200 0.255 0.333 rg
+BT /F1 9.60 Tf 61.00 632.50 Td (del paquete \(ej. Paquete 10 Sesiones\), n\372mero de sesiones, precio total y m\351todo de pago.) Tj ET
+0.008 0.518 0.780 rg 50.00 618.00 4.50 4.50 re f
+0.059 0.090 0.165 rg
+BT /F2 9.60 Tf 61.00 615.50 Td (Cobrar una sesi\363n individual: ) Tj ET
+0.200 0.255 0.333 rg
+BT /F1 9.60 Tf 199.72 615.50 Td (Haz clic en la cita -> pesta\361a 'Caja y Cobro', selecciona el 'Tratamiento Realizado',) Tj ET
+0.200 0.255 0.333 rg
+BT /F1 9.60 Tf 61.00 602.00 Td (elige el 'M\351todo de Pago' \(Efectivo, Tarjeta de Cr\351dito/D\351bito o Transferencia\) y pulsa 'Procesar Cobro'.) Tj ET
+0.008 0.518 0.780 rg 50.00 587.50 4.50 4.50 re f
+0.059 0.090 0.165 rg
+BT /F2 9.60 Tf 61.00 585.00 Td (Descontar sesi\363n de un Paquete Activo: ) Tj ET
+0.200 0.255 0.333 rg
+BT /F1 9.60 Tf 253.38 585.00 Td (Si el paciente tiene un paquete con saldo vigente, la pesta\361a 'Caja y) Tj ET
+0.200 0.255 0.333 rg
+BT /F1 9.60 Tf 61.00 571.50 Td (Cobro' mostrar\341 el aviso 'Paquete Activo Detectado'. Elige 'Usar Paquete' y haz clic en 'Descontar 1 Sesi\363n y) Tj ET
+0.200 0.255 0.333 rg
+BT /F1 9.60 Tf 61.00 558.00 Td (Completar Cita'.) Tj ET
+0.008 0.518 0.780 rg 50.00 543.50 4.50 4.50 re f
+0.059 0.090 0.165 rg
+BT /F2 9.60 Tf 61.00 541.00 Td (Corregir un cobro por error: ) Tj ET
+0.200 0.255 0.333 rg
+BT /F1 9.60 Tf 201.54 541.00 Td (Si seleccionaste mal el m\351todo de pago o el paquete, abre la cita pagada -> pesta\361a) Tj ET
+0.200 0.255 0.333 rg
+BT /F1 9.60 Tf 61.00 527.50 Td ('Caja y Cobro' -> 'Revertir / Corregir Cobro por Error' y reg\355stralo nuevamente.) Tj ET
+0.941 0.976 1.000 rg 48.00 442.10 516.00 68.40 re f
+0.008 0.518 0.780 rg 48.00 442.10 4.00 68.40 re f
+0.008 0.518 0.780 rg
+BT /F2 8.80 Tf 62.00 496.50 Td (CONFIDENCIALIDAD M\311DICA \(AVISO IMPORTANTE\)) Tj ET
+0.118 0.161 0.231 rg
+BT /F1 9.20 Tf 62.00 483.00 Td (Por cumplimiento de privacidad cl\355nica, las cuentas de Recepci\363n no visualizan notas m\351dicas, alergias ni historias) Tj ET
+0.118 0.161 0.231 rg
+BT /F1 9.20 Tf 62.00 470.20 Td (cl\355nicas de 7 p\341ginas. En 'Tratamientos' puedes consultar en todo momento precios y duraciones para informar a) Tj ET
+0.118 0.161 0.231 rg
+BT /F1 9.20 Tf 62.00 457.40 Td (los pacientes.) Tj ET
+0.886 0.910 0.941 RG 0.7 w 48.0 40.0 m 564.0 40.0 l S
+0.392 0.455 0.545 rg
+BT /F1 8.2 Tf 48.00 27.0 Td (AppFisio - Sistema de Gesti\363n Fisioterap\351utica y Rehabilitaci\363n) Tj ET
+BT /F2 8.2 Tf 511.27 27.0 Td (P\341gina 2 de 2) Tj ET
+endstream
+endobj
+xref
+0 10
+0000000000 65535 f 
+0000000015 00000 n 
+0000000064 00000 n 
+0000000127 00000 n 
+0000000224 00000 n 
+0000000326 00000 n 
+0000000431 00000 n 
+0000000577 00000 n 
+0000006396 00000 n 
+0000006542 00000 n 
+trailer
+<< /Size 10 /Root 1 0 R >>
+startxref
+10249
+%%EOF
